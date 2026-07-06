@@ -1,12 +1,25 @@
-import { Router } from "express";
+import { Router, Request, Response } from "express";
 
 const router = Router();
 
 router.post("/signin", (req: Request, res: Response) => {
+  const {email, password} = req.body
+
+  // 이메일과 패스워드를 가지고 데이터베이스를 뒤져서 이러한 유저가 있는지 체크
+  // 만약 없거나, 있다고 해도 비번이 틀린 경유: 이메일 또는 비밀번호가 일치하지 않습니다.
+  // 만약 있다면 해당 유저의 토큰을 만들어서: 세션에 {이메일, 토큰} 세트를 저장
+  // 토큰을 보내준다.
+  const token = crypto.randomUUID();
+
+  throw new Error("억지로 에러 냄")
+
+  return res.json({ token });
+});
+router.post("/signup", (req: Request, res: Response) => {
   const token = crypto.randomUUID();
   res.json({ token });
 });
-router.post("/api/signout", (req: Request, res: Response) => {
+router.post("/signout", (req: Request, res: Response) => {
   return res.json({});
 });
 
