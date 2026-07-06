@@ -1,8 +1,26 @@
 import express, { Request, Response } from "express";
+import cors from "cors";
 
 const app = express();
 const port = 3000;
 
+app.use(cors());
+app.use(express.json());
+
+app.post("/api/signin", (req: Request, res: Response) => {
+  const token = crypto.randomUUID();
+  res.json({ token });
+});
+app.get("/api/users/me", (req: Request, res: Response) => {
+  return res.json({
+    me: {
+      username: "Harry Potter",
+    },
+  });
+});
+app.post("/api/signout", (req: Request, res: Response) => {
+  return res.json({});
+});
 app.get("/api/memos", (req: Request, res: Response) => {
   res.json({
     memos: [
@@ -71,6 +89,18 @@ app.get("/api/memos", (req: Request, res: Response) => {
         createdAt: "2026-06-20T16:45:00.000Z",
       },
     ],
+  });
+});
+app.post("/api/memos", (req, res) => {
+  return res.json({
+    memo: {
+      id: 1,
+      email: "asd@asd.com",
+      title: "주간 업무 정리",
+      content:
+        "월요일까지 기획안 초안 작성, 화요일 팀 리뷰 후 수정, 목요일 최종 제출 예정.",
+      createdAt: "2026-06-02T09:15:00.000Z",
+    },
   });
 });
 
