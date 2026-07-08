@@ -12,4 +12,3 @@
 - @prima/client
   - npm install @prisma/client
   - 데이터베이스에 다양한 요청을 보낼 수 있게 해주는 라이브러리
-  
