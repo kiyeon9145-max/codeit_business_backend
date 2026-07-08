@@ -2,17 +2,19 @@ import { jest, describe, test, expect } from "@jest/globals";
 import { createAuthService } from "./auth.service.js";
 import type { UserRepo } from "./contracts/user-repo.contract.js";
 import type { JwtUtil } from "../utils/jwt.util.js";
+import bcrypt from "bcrypt";
 
 describe("인증 서비스 테스트", () => {
   test("이메일과 비밀번호가 일치하면 JWT 토큰을 반환한다", async () => {
-    // 가짜 데이터 준비
+    // 실제 bcrypt로 해시된 비밀번호
+    const realHashedPassword = await bcrypt.hash("1234", 10);
     const fakeUser = {
       id: 1,
       email: "asd@asd.com",
-      password: "1234",
+      password: realHashedPassword,
       username: "nick",
     };
-    const fakeToken = "asd"
+    const fakeToken = "asd";
 
     const fakeFindUserByEmail = jest
       .fn<UserRepo["findUserByEmail"]>()
@@ -21,7 +23,6 @@ describe("인증 서비스 테스트", () => {
       .fn<JwtUtil["signJwt"]>()
       .mockReturnValue(fakeToken);
 
-      // 가짜 데이터를 주입해서 가상의 프로세스 검증
     const { signInService } = createAuthService(
       fakeFindUserByEmail,
       fakeSignJwt,
@@ -31,15 +32,15 @@ describe("인증 서비스 테스트", () => {
       password: "1234",
     });
 
-    // 검증 결과가 예상과 같은지 확인
     expect(token).toBe(fakeToken);
   });
 
   test("이메일과 비밀번호가 일치하면 signJwt과 findUserByEmail이 정확한 인자로 각각 한 번씩 호출된다", async () => {
+    const realHashedPassword = await bcrypt.hash("1234", 10);
     const fakeUser = {
       id: 1,
       email: "asd@asd.com",
-      password: "1234",
+      password: realHashedPassword,
       username: "nick",
     };
     const fakeToken = "asd";
@@ -84,10 +85,11 @@ describe("인증 서비스 테스트", () => {
   });
 
   test("비밀번호가 일치하지 않으면 에러를 던지고 signJwt은 호출되지 않는다", async () => {
+    const realHashedPassword = await bcrypt.hash("correct1234", 10);
     const fakeUser = {
       id: 1,
       email: "asd@asd.com",
-      password: "1234",
+      password: realHashedPassword,
       username: "nick",
     };
 
@@ -107,35 +109,29 @@ describe("인증 서비스 테스트", () => {
     expect(fakeSignJwt).not.toHaveBeenCalled();
   });
 
-  test("저장된 비밀번호와 입력 비밀번호가 둘 다 빈 문자열이면 로그인이 통과된다 (현재 구현의 주의점)", async () => {
-    // 주의: 현재 구현은 빈 문자열끼리는 "" !== "" 가 false 이므로 정상 로그인으로 처리한다.
-    // 실제 서비스에서 의도한 동작인지 확인이 필요한 케이스라 테스트로 명시해둔다.
+  test("빈 비밀번호로 로그인 시도하면 에러를 던진다", async () => {
+    const realHashedPassword = await bcrypt.hash("something", 10);
     const fakeUser = {
       id: 2,
       email: "empty@asd.com",
-      password: "",
+      password: realHashedPassword,
       username: "nick2",
     };
-    const fakeToken = "empty-token";
 
     const fakeFindUserByEmail = jest
       .fn<UserRepo["findUserByEmail"]>()
       .mockResolvedValue(fakeUser);
-    const fakeSignJwt = jest
-      .fn<JwtUtil["signJwt"]>()
-      .mockReturnValue(fakeToken);
+    const fakeSignJwt = jest.fn<JwtUtil["signJwt"]>();
 
     const { signInService } = createAuthService(
       fakeFindUserByEmail,
       fakeSignJwt,
     );
 
-    const token = await signInService({
-      email: "empty@asd.com",
-      password: "",
-    });
-
-    expect(token).toBe(fakeToken);
+    await expect(
+      signInService({ email: "empty@asd.com", password: "" }),
+    ).rejects.toThrow("이메일 또는 비밀번호가 일치하지 않습니다");
+    expect(fakeSignJwt).not.toHaveBeenCalled();
   });
 
   test("findUserByEmail이 실패(reject)하면 그 에러가 그대로 전파된다", async () => {
@@ -157,10 +153,11 @@ describe("인증 서비스 테스트", () => {
   });
 
   test("signJwt이 에러를 던지면 그 에러가 그대로 전파된다", async () => {
+    const realHashedPassword = await bcrypt.hash("1234", 10);
     const fakeUser = {
       id: 1,
       email: "asd@asd.com",
-      password: "1234",
+      password: realHashedPassword,
       username: "nick",
     };
 
@@ -187,7 +184,7 @@ describe("회원가입 서비스 테스트", () => {
     const fakeUser = {
       id: 2,
       email: "new@asd.com",
-      password: "5678",
+      password: "hashedPassword",
       username: "newuser",
     };
     const fakeToken = "new-token";
@@ -249,11 +246,12 @@ describe("회원가입 서비스 테스트", () => {
     expect(fakeFindUserByEmail).toHaveBeenCalledTimes(1);
     expect(fakeFindUserByEmail).toHaveBeenCalledWith("new@asd.com");
     expect(fakeCreateUser).toHaveBeenCalledTimes(1);
-    expect(fakeCreateUser).toHaveBeenCalledWith({
-      email: "new@asd.com",
-      password: "5678",
-      username: "newuser",
-    });
+    // bcrypt로 해시된 비밀번호는 매번 다르므로 email, username, hashedPassword의 존재만 확인
+    const createUserCall = fakeCreateUser.mock.calls[0][0];
+    expect(createUserCall.email).toBe("new@asd.com");
+    expect(createUserCall.username).toBe("newuser");
+    expect(typeof createUserCall.hashedPassword).toBe("string");
+    expect(createUserCall.hashedPassword.length).toBeGreaterThan(0);
     expect(fakeSignJwt).toHaveBeenCalledTimes(1);
     expect(fakeSignJwt).toHaveBeenCalledWith({ userId: fakeUser.id }, 3600);
   });
@@ -481,18 +479,17 @@ describe("회원가입 서비스 테스트", () => {
 
     expect(token).toBe(fakeToken);
     expect(fakeFindUserByEmail).toHaveBeenCalledWith("");
-    expect(fakeCreateUser).toHaveBeenCalledWith({
-      email: "",
-      password: "5678",
-      username: "emptyuser",
-    });
+    const createUserCall = fakeCreateUser.mock.calls[0][0];
+    expect(createUserCall.email).toBe("");
+    expect(createUserCall.username).toBe("emptyuser");
+    expect(typeof createUserCall.hashedPassword).toBe("string");
   });
 
   test("createUser가 undefined id를 가진 user 객체를 반환하면 signJwt에 undefined가 전달된다", async () => {
     const invalidUser = {
       id: undefined,
       email: "invalid@asd.com",
-      password: "5678",
+      password: "hashedPassword",
       username: "invaliduser",
     };
 
