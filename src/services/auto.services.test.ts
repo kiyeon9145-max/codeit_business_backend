@@ -23,8 +23,10 @@ describe("인증 서비스 테스트", () => {
       .fn<JwtContract["signJwt"]>()
       .mockReturnValue(fakeToken);
     const fakeBcryptUtil: BcryptContract = {
-      compare: jest.fn().mockResolvedValue(true),
-      hash: jest.fn().mockResolvedValue("hashedPassword"),
+      compare: jest.fn<BcryptContract["compare"]>().mockResolvedValue(true),
+      hash: jest
+        .fn<BcryptContract["hash"]>()
+        .mockResolvedValue("hashedPassword"),
     };
 
     const { signInService } = createAuthService(
@@ -57,8 +59,10 @@ describe("인증 서비스 테스트", () => {
       .fn<JwtContract["signJwt"]>()
       .mockReturnValue(fakeToken);
     const fakeBcryptUtil: BcryptContract = {
-      compare: jest.fn().mockResolvedValue(true),
-      hash: jest.fn().mockResolvedValue("hashedPassword"),
+      compare: jest.fn<BcryptContract["compare"]>().mockResolvedValue(true),
+      hash: jest
+        .fn<BcryptContract["hash"]>()
+        .mockResolvedValue("hashedPassword"),
     };
 
     const { signInService } = createAuthService(
@@ -82,7 +86,8 @@ describe("인증 서비스 테스트", () => {
       .fn<UserRepo["findUserByEmail"]>()
       .mockResolvedValue(null);
     const fakeSignJwt = jest.fn<JwtContract["signJwt"]>();
-    const fakeBcryptUtil = jest.fn<BcryptContract>() as unknown as BcryptContract;
+    const fakeBcryptUtil =
+      jest.fn<BcryptContract>() as unknown as BcryptContract;
     fakeBcryptUtil.compare = jest.fn();
     fakeBcryptUtil.hash = jest.fn();
 
@@ -111,7 +116,8 @@ describe("인증 서비스 테스트", () => {
       .fn<UserRepo["findUserByEmail"]>()
       .mockResolvedValue(fakeUser);
     const fakeSignJwt = jest.fn<JwtContract["signJwt"]>();
-    const fakeBcryptUtil = jest.fn<BcryptContract>() as unknown as BcryptContract;
+    const fakeBcryptUtil =
+      jest.fn<BcryptContract>() as unknown as BcryptContract;
     fakeBcryptUtil.compare = jest.fn().mockResolvedValue(false);
     fakeBcryptUtil.hash = jest.fn();
 
@@ -140,7 +146,8 @@ describe("인증 서비스 테스트", () => {
       .fn<UserRepo["findUserByEmail"]>()
       .mockResolvedValue(fakeUser);
     const fakeSignJwt = jest.fn<JwtContract["signJwt"]>();
-    const fakeBcryptUtil = jest.fn<BcryptContract>() as unknown as BcryptContract;
+    const fakeBcryptUtil =
+      jest.fn<BcryptContract>() as unknown as BcryptContract;
     fakeBcryptUtil.compare = jest.fn().mockResolvedValue(false);
     fakeBcryptUtil.hash = jest.fn();
 
@@ -162,7 +169,8 @@ describe("인증 서비스 테스트", () => {
       .fn<UserRepo["findUserByEmail"]>()
       .mockRejectedValue(dbError);
     const fakeSignJwt = jest.fn<JwtContract["signJwt"]>();
-    const fakeBcryptUtil = jest.fn<BcryptContract>() as unknown as BcryptContract;
+    const fakeBcryptUtil =
+      jest.fn<BcryptContract>() as unknown as BcryptContract;
     fakeBcryptUtil.compare = jest.fn();
     fakeBcryptUtil.hash = jest.fn();
 
@@ -196,8 +204,10 @@ describe("인증 서비스 테스트", () => {
         throw new Error("토큰 생성 실패");
       });
     const fakeBcryptUtil: BcryptContract = {
-      compare: jest.fn().mockResolvedValue(true),
-      hash: jest.fn().mockResolvedValue("hashedPassword"),
+      compare: jest.fn<BcryptContract["compare"]>().mockResolvedValue(true),
+      hash: jest
+        .fn<BcryptContract["hash"]>()
+        .mockResolvedValue("hashedPassword"),
     };
 
     const { signInService } = createAuthService(
@@ -231,7 +241,8 @@ describe("회원가입 서비스 테스트", () => {
     const fakeSignJwt = jest
       .fn<JwtContract["signJwt"]>()
       .mockReturnValue(fakeToken);
-    const fakeBcryptUtil = jest.fn<BcryptContract>() as unknown as BcryptContract;
+    const fakeBcryptUtil =
+      jest.fn<BcryptContract>() as unknown as BcryptContract;
     fakeBcryptUtil.hash = jest.fn().mockResolvedValue("hashedPassword");
     fakeBcryptUtil.compare = jest.fn();
 
@@ -268,7 +279,8 @@ describe("회원가입 서비스 테스트", () => {
     const fakeSignJwt = jest
       .fn<JwtContract["signJwt"]>()
       .mockReturnValue(fakeToken);
-    const fakeBcryptUtil = jest.fn<BcryptContract>() as unknown as BcryptContract;
+    const fakeBcryptUtil =
+      jest.fn<BcryptContract>() as unknown as BcryptContract;
     fakeBcryptUtil.hash = jest.fn().mockResolvedValue("hashedPassword");
     fakeBcryptUtil.compare = jest.fn();
 
@@ -310,7 +322,8 @@ describe("회원가입 서비스 테스트", () => {
       .mockResolvedValue(existingUser);
     const fakeCreateUser = jest.fn<UserRepo["createUser"]>();
     const fakeSignJwt = jest.fn<JwtContract["signJwt"]>();
-    const fakeBcryptUtil = jest.fn<BcryptContract>() as unknown as BcryptContract;
+    const fakeBcryptUtil =
+      jest.fn<BcryptContract>() as unknown as BcryptContract;
     fakeBcryptUtil.hash = jest.fn();
     fakeBcryptUtil.compare = jest.fn();
 
@@ -337,7 +350,8 @@ describe("회원가입 서비스 테스트", () => {
       .fn<UserRepo["findUserByEmail"]>()
       .mockResolvedValue(null);
     const fakeSignJwt = jest.fn<JwtContract["signJwt"]>();
-    const fakeBcryptUtil = jest.fn<BcryptContract>() as unknown as BcryptContract;
+    const fakeBcryptUtil =
+      jest.fn<BcryptContract>() as unknown as BcryptContract;
     fakeBcryptUtil.hash = jest.fn();
     fakeBcryptUtil.compare = jest.fn();
 
@@ -363,7 +377,8 @@ describe("회원가입 서비스 테스트", () => {
       .mockRejectedValue(dbError);
     const fakeCreateUser = jest.fn<UserRepo["createUser"]>();
     const fakeSignJwt = jest.fn<JwtContract["signJwt"]>();
-    const fakeBcryptUtil = jest.fn<BcryptContract>() as unknown as BcryptContract;
+    const fakeBcryptUtil =
+      jest.fn<BcryptContract>() as unknown as BcryptContract;
     fakeBcryptUtil.hash = jest.fn();
     fakeBcryptUtil.compare = jest.fn();
 
@@ -394,7 +409,8 @@ describe("회원가입 서비스 테스트", () => {
       .fn<UserRepo["createUser"]>()
       .mockRejectedValue(dbError);
     const fakeSignJwt = jest.fn<JwtContract["signJwt"]>();
-    const fakeBcryptUtil = jest.fn<BcryptContract>() as unknown as BcryptContract;
+    const fakeBcryptUtil =
+      jest.fn<BcryptContract>() as unknown as BcryptContract;
     fakeBcryptUtil.hash = jest.fn().mockResolvedValue("hashedPassword");
     fakeBcryptUtil.compare = jest.fn();
 
@@ -434,7 +450,8 @@ describe("회원가입 서비스 테스트", () => {
       .mockImplementation(() => {
         throw new Error("토큰 생성 실패");
       });
-    const fakeBcryptUtil = jest.fn<BcryptContract>() as unknown as BcryptContract;
+    const fakeBcryptUtil =
+      jest.fn<BcryptContract>() as unknown as BcryptContract;
     fakeBcryptUtil.hash = jest.fn().mockResolvedValue("hashedPassword");
     fakeBcryptUtil.compare = jest.fn();
 
@@ -459,7 +476,8 @@ describe("회원가입 서비스 테스트", () => {
       .fn<UserRepo["findUserByEmail"]>()
       .mockResolvedValue(null);
     const fakeSignJwt = jest.fn<JwtContract["signJwt"]>();
-    const fakeBcryptUtil = jest.fn<BcryptContract>() as unknown as BcryptContract;
+    const fakeBcryptUtil =
+      jest.fn<BcryptContract>() as unknown as BcryptContract;
     fakeBcryptUtil.hash = jest.fn();
     fakeBcryptUtil.compare = jest.fn();
 
@@ -497,7 +515,8 @@ describe("회원가입 서비스 테스트", () => {
     const fakeSignJwt = jest
       .fn<JwtContract["signJwt"]>()
       .mockReturnValue(fakeToken);
-    const fakeBcryptUtil = jest.fn<BcryptContract>() as unknown as BcryptContract;
+    const fakeBcryptUtil =
+      jest.fn<BcryptContract>() as unknown as BcryptContract;
     fakeBcryptUtil.hash = jest.fn().mockResolvedValue("hashedPassword");
     fakeBcryptUtil.compare = jest.fn();
 
@@ -535,7 +554,8 @@ describe("회원가입 서비스 테스트", () => {
     const fakeSignJwt = jest
       .fn<JwtContract["signJwt"]>()
       .mockReturnValue(fakeToken);
-    const fakeBcryptUtil = jest.fn<BcryptContract>() as unknown as BcryptContract;
+    const fakeBcryptUtil =
+      jest.fn<BcryptContract>() as unknown as BcryptContract;
     fakeBcryptUtil.hash = jest.fn().mockResolvedValue("hashedPassword");
     fakeBcryptUtil.compare = jest.fn();
 
@@ -576,7 +596,8 @@ describe("회원가입 서비스 테스트", () => {
     const fakeSignJwt = jest
       .fn<JwtContract["signJwt"]>()
       .mockReturnValue("token");
-    const fakeBcryptUtil = jest.fn<BcryptContract>() as unknown as BcryptContract;
+    const fakeBcryptUtil =
+      jest.fn<BcryptContract>() as unknown as BcryptContract;
     fakeBcryptUtil.hash = jest.fn().mockResolvedValue("hashedPassword");
     fakeBcryptUtil.compare = jest.fn();
 

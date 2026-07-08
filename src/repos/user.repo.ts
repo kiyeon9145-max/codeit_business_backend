@@ -13,7 +13,11 @@ export const createUserRepo = (): UserRepo => {
     return foundUser;
   };
 
-  const createUser = async (data: { email: string; hashedPassword: string; username: string }) => {
+  const createUser = async (data: {
+    email: string;
+    hashedPassword: string;
+    username: string;
+  }) => {
     const newUser = await prismaClient.user.create({
       data: {
         email: data.email,
