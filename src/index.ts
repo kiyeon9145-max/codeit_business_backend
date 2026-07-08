@@ -1,17 +1,25 @@
 import "dotenv/config";
 import express, { Request, Response, NextFunction } from "express";
 import cors from "cors";
-import authController from "./controllers/auth.controller.js";
-import memoController from "./controllers/memo.controller.js";
-import userController from "./controllers/user.controller.js";
+import { createAuthController } from "./controllers/auth.controller.js";
+import { createMemoController } from "./controllers/memo.controller.js";
+import { createUserController } from "./controllers/user.controller.js";
+import { createAuthService } from "./services/auth.service.js";
+import { createUserRepo } from "./repos/user.repo.js";
+import { signJwt } from "./utils/jwt.util.js";
+
+const { findUserByEmail, createUser } = createUserRepo();
+const authService = createAuthService(findUserByEmail, signJwt, createUser);
+const authController = createAuthController(authService);
+const userController = createUserController();
+const memoController = createMemoController();
 
 const app = express();
-const port = 3000;
 
 app.use(cors());
 app.use(express.json());
 
-app.use("/api", authController);
+app.use("/api/auth", authController);
 app.use("/api/users", userController);
 app.use("/api/memos", memoController);
 
@@ -21,6 +29,6 @@ app.use((err: unknown, req: Request, res: Response, next: NextFunction) => {
   }
 });
 
-app.listen(port, () => {
-  console.log(`Example app listening on port ${port}`);
+app.listen(3000, () => {
+  console.log(`Example app listening on port ${3000}`);
 });
