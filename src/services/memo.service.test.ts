@@ -116,11 +116,11 @@ describe("메모 서비스 테스트", () => {
 
     test("제목이 없으면 에러를 던진다", async () => {
       const fakeMemoRepo: MemoRepo = {
-        findAll: jest.fn(),
-        findById: jest.fn(),
-        create: jest.fn(),
-        update: jest.fn(),
-        delete: jest.fn(),
+        findAll: jest.fn<MemoRepo["findAll"]>(),
+        findById: jest.fn<MemoRepo["findById"]>(),
+        create: jest.fn<MemoRepo["create"]>(),
+        update: jest.fn<MemoRepo["update"]>(),
+        delete: jest.fn<MemoRepo["delete"]>(),
       };
 
       const memoService = createMemoService(fakeMemoRepo);
@@ -136,11 +136,11 @@ describe("메모 서비스 테스트", () => {
 
     test("내용이 없으면 에러를 던진다", async () => {
       const fakeMemoRepo: MemoRepo = {
-        findAll: jest.fn(),
-        findById: jest.fn(),
-        create: jest.fn(),
-        update: jest.fn(),
-        delete: jest.fn(),
+        findAll: jest.fn<MemoRepo["findAll"]>(),
+        findById: jest.fn<MemoRepo["findById"]>(),
+        create: jest.fn<MemoRepo["create"]>(),
+        update: jest.fn<MemoRepo["update"]>(),
+        delete: jest.fn<MemoRepo["delete"]>(),
       };
 
       const memoService = createMemoService(fakeMemoRepo);
