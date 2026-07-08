@@ -7,9 +7,11 @@ import { createUserController } from "./controllers/user.controller.js";
 import { createAuthService } from "./services/auth.service.js";
 import { createUserRepo } from "./repos/user.repo.js";
 import { signJwt } from "./utils/jwt.util.js";
+import { createBcryptUtil } from "./utils/bcrypt.util.js";
 
 const { findUserByEmail, createUser } = createUserRepo();
-const authService = createAuthService(findUserByEmail, signJwt, createUser);
+const bcryptUtil = createBcryptUtil();
+const authService = createAuthService(findUserByEmail, signJwt, bcryptUtil, createUser);
 const authController = createAuthController(authService);
 const userController = createUserController();
 const memoController = createMemoController();

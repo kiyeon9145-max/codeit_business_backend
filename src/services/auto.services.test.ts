@@ -1,12 +1,12 @@
 import { jest, describe, test, expect } from "@jest/globals";
 import { createAuthService } from "./auth.service.js";
 import type { UserRepo } from "./contracts/user-repo.contract.js";
-import type { JwtUtil } from "../utils/jwt.util.js";
+import type { JwtContract } from "./contracts/jwt.contract.js";
+import type { BcryptContract } from "./contracts/bcrypt.contract.js";
 import bcrypt from "bcrypt";
 
 describe("인증 서비스 테스트", () => {
   test("이메일과 비밀번호가 일치하면 JWT 토큰을 반환한다", async () => {
-    // 실제 bcrypt로 해시된 비밀번호
     const realHashedPassword = await bcrypt.hash("1234", 10);
     const fakeUser = {
       id: 1,
@@ -20,12 +20,17 @@ describe("인증 서비스 테스트", () => {
       .fn<UserRepo["findUserByEmail"]>()
       .mockResolvedValue(fakeUser);
     const fakeSignJwt = jest
-      .fn<JwtUtil["signJwt"]>()
+      .fn<JwtContract["signJwt"]>()
       .mockReturnValue(fakeToken);
+    const fakeBcryptUtil: BcryptContract = {
+      compare: jest.fn().mockResolvedValue(true),
+      hash: jest.fn().mockResolvedValue("hashedPassword"),
+    };
 
     const { signInService } = createAuthService(
       fakeFindUserByEmail,
       fakeSignJwt,
+      fakeBcryptUtil,
     );
     const token = await signInService({
       email: "asd@asd.com",
@@ -49,12 +54,17 @@ describe("인증 서비스 테스트", () => {
       .fn<UserRepo["findUserByEmail"]>()
       .mockResolvedValue(fakeUser);
     const fakeSignJwt = jest
-      .fn<JwtUtil["signJwt"]>()
+      .fn<JwtContract["signJwt"]>()
       .mockReturnValue(fakeToken);
+    const fakeBcryptUtil: BcryptContract = {
+      compare: jest.fn().mockResolvedValue(true),
+      hash: jest.fn().mockResolvedValue("hashedPassword"),
+    };
 
     const { signInService } = createAuthService(
       fakeFindUserByEmail,
       fakeSignJwt,
+      fakeBcryptUtil,
     );
     await signInService({
       email: "asd@asd.com",
@@ -71,11 +81,15 @@ describe("인증 서비스 테스트", () => {
     const fakeFindUserByEmail = jest
       .fn<UserRepo["findUserByEmail"]>()
       .mockResolvedValue(null);
-    const fakeSignJwt = jest.fn<JwtUtil["signJwt"]>();
+    const fakeSignJwt = jest.fn<JwtContract["signJwt"]>();
+    const fakeBcryptUtil = jest.fn<BcryptContract>() as unknown as BcryptContract;
+    fakeBcryptUtil.compare = jest.fn();
+    fakeBcryptUtil.hash = jest.fn();
 
     const { signInService } = createAuthService(
       fakeFindUserByEmail,
       fakeSignJwt,
+      fakeBcryptUtil,
     );
 
     await expect(
@@ -96,11 +110,15 @@ describe("인증 서비스 테스트", () => {
     const fakeFindUserByEmail = jest
       .fn<UserRepo["findUserByEmail"]>()
       .mockResolvedValue(fakeUser);
-    const fakeSignJwt = jest.fn<JwtUtil["signJwt"]>();
+    const fakeSignJwt = jest.fn<JwtContract["signJwt"]>();
+    const fakeBcryptUtil = jest.fn<BcryptContract>() as unknown as BcryptContract;
+    fakeBcryptUtil.compare = jest.fn().mockResolvedValue(false);
+    fakeBcryptUtil.hash = jest.fn();
 
     const { signInService } = createAuthService(
       fakeFindUserByEmail,
       fakeSignJwt,
+      fakeBcryptUtil,
     );
 
     await expect(
@@ -121,11 +139,15 @@ describe("인증 서비스 테스트", () => {
     const fakeFindUserByEmail = jest
       .fn<UserRepo["findUserByEmail"]>()
       .mockResolvedValue(fakeUser);
-    const fakeSignJwt = jest.fn<JwtUtil["signJwt"]>();
+    const fakeSignJwt = jest.fn<JwtContract["signJwt"]>();
+    const fakeBcryptUtil = jest.fn<BcryptContract>() as unknown as BcryptContract;
+    fakeBcryptUtil.compare = jest.fn().mockResolvedValue(false);
+    fakeBcryptUtil.hash = jest.fn();
 
     const { signInService } = createAuthService(
       fakeFindUserByEmail,
       fakeSignJwt,
+      fakeBcryptUtil,
     );
 
     await expect(
@@ -139,11 +161,15 @@ describe("인증 서비스 테스트", () => {
     const fakeFindUserByEmail = jest
       .fn<UserRepo["findUserByEmail"]>()
       .mockRejectedValue(dbError);
-    const fakeSignJwt = jest.fn<JwtUtil["signJwt"]>();
+    const fakeSignJwt = jest.fn<JwtContract["signJwt"]>();
+    const fakeBcryptUtil = jest.fn<BcryptContract>() as unknown as BcryptContract;
+    fakeBcryptUtil.compare = jest.fn();
+    fakeBcryptUtil.hash = jest.fn();
 
     const { signInService } = createAuthService(
       fakeFindUserByEmail,
       fakeSignJwt,
+      fakeBcryptUtil,
     );
 
     await expect(
@@ -164,13 +190,20 @@ describe("인증 서비스 테스트", () => {
     const fakeFindUserByEmail = jest
       .fn<UserRepo["findUserByEmail"]>()
       .mockResolvedValue(fakeUser);
-    const fakeSignJwt = jest.fn<JwtUtil["signJwt"]>().mockImplementation(() => {
-      throw new Error("토큰 생성 실패");
-    });
+    const fakeSignJwt = jest
+      .fn<JwtContract["signJwt"]>()
+      .mockImplementation(() => {
+        throw new Error("토큰 생성 실패");
+      });
+    const fakeBcryptUtil: BcryptContract = {
+      compare: jest.fn().mockResolvedValue(true),
+      hash: jest.fn().mockResolvedValue("hashedPassword"),
+    };
 
     const { signInService } = createAuthService(
       fakeFindUserByEmail,
       fakeSignJwt,
+      fakeBcryptUtil,
     );
 
     await expect(
@@ -196,12 +229,16 @@ describe("회원가입 서비스 테스트", () => {
       .fn<UserRepo["createUser"]>()
       .mockResolvedValue(fakeUser);
     const fakeSignJwt = jest
-      .fn<JwtUtil["signJwt"]>()
+      .fn<JwtContract["signJwt"]>()
       .mockReturnValue(fakeToken);
+    const fakeBcryptUtil = jest.fn<BcryptContract>() as unknown as BcryptContract;
+    fakeBcryptUtil.hash = jest.fn().mockResolvedValue("hashedPassword");
+    fakeBcryptUtil.compare = jest.fn();
 
     const { signUpService } = createAuthService(
       fakeFindUserByEmail,
       fakeSignJwt,
+      fakeBcryptUtil,
       fakeCreateUser,
     );
     const token = await signUpService({
@@ -217,7 +254,7 @@ describe("회원가입 서비스 테스트", () => {
     const fakeUser = {
       id: 2,
       email: "new@asd.com",
-      password: "5678",
+      password: "hashedPassword",
       username: "newuser",
     };
     const fakeToken = "new-token";
@@ -229,12 +266,16 @@ describe("회원가입 서비스 테스트", () => {
       .fn<UserRepo["createUser"]>()
       .mockResolvedValue(fakeUser);
     const fakeSignJwt = jest
-      .fn<JwtUtil["signJwt"]>()
+      .fn<JwtContract["signJwt"]>()
       .mockReturnValue(fakeToken);
+    const fakeBcryptUtil = jest.fn<BcryptContract>() as unknown as BcryptContract;
+    fakeBcryptUtil.hash = jest.fn().mockResolvedValue("hashedPassword");
+    fakeBcryptUtil.compare = jest.fn();
 
     const { signUpService } = createAuthService(
       fakeFindUserByEmail,
       fakeSignJwt,
+      fakeBcryptUtil,
       fakeCreateUser,
     );
     await signUpService({
@@ -267,13 +308,16 @@ describe("회원가입 서비스 테스트", () => {
     const fakeFindUserByEmail = jest
       .fn<UserRepo["findUserByEmail"]>()
       .mockResolvedValue(existingUser);
-    const fakeCreateUser = jest
-      .fn<UserRepo["createUser"]>();
-    const fakeSignJwt = jest.fn<JwtUtil["signJwt"]>();
+    const fakeCreateUser = jest.fn<UserRepo["createUser"]>();
+    const fakeSignJwt = jest.fn<JwtContract["signJwt"]>();
+    const fakeBcryptUtil = jest.fn<BcryptContract>() as unknown as BcryptContract;
+    fakeBcryptUtil.hash = jest.fn();
+    fakeBcryptUtil.compare = jest.fn();
 
     const { signUpService } = createAuthService(
       fakeFindUserByEmail,
       fakeSignJwt,
+      fakeBcryptUtil,
       fakeCreateUser,
     );
 
@@ -292,11 +336,15 @@ describe("회원가입 서비스 테스트", () => {
     const fakeFindUserByEmail = jest
       .fn<UserRepo["findUserByEmail"]>()
       .mockResolvedValue(null);
-    const fakeSignJwt = jest.fn<JwtUtil["signJwt"]>();
+    const fakeSignJwt = jest.fn<JwtContract["signJwt"]>();
+    const fakeBcryptUtil = jest.fn<BcryptContract>() as unknown as BcryptContract;
+    fakeBcryptUtil.hash = jest.fn();
+    fakeBcryptUtil.compare = jest.fn();
 
     const { signUpService } = createAuthService(
       fakeFindUserByEmail,
       fakeSignJwt,
+      fakeBcryptUtil,
     );
 
     await expect(
@@ -314,11 +362,15 @@ describe("회원가입 서비스 테스트", () => {
       .fn<UserRepo["findUserByEmail"]>()
       .mockRejectedValue(dbError);
     const fakeCreateUser = jest.fn<UserRepo["createUser"]>();
-    const fakeSignJwt = jest.fn<JwtUtil["signJwt"]>();
+    const fakeSignJwt = jest.fn<JwtContract["signJwt"]>();
+    const fakeBcryptUtil = jest.fn<BcryptContract>() as unknown as BcryptContract;
+    fakeBcryptUtil.hash = jest.fn();
+    fakeBcryptUtil.compare = jest.fn();
 
     const { signUpService } = createAuthService(
       fakeFindUserByEmail,
       fakeSignJwt,
+      fakeBcryptUtil,
       fakeCreateUser,
     );
 
@@ -341,11 +393,15 @@ describe("회원가입 서비스 테스트", () => {
     const fakeCreateUser = jest
       .fn<UserRepo["createUser"]>()
       .mockRejectedValue(dbError);
-    const fakeSignJwt = jest.fn<JwtUtil["signJwt"]>();
+    const fakeSignJwt = jest.fn<JwtContract["signJwt"]>();
+    const fakeBcryptUtil = jest.fn<BcryptContract>() as unknown as BcryptContract;
+    fakeBcryptUtil.hash = jest.fn().mockResolvedValue("hashedPassword");
+    fakeBcryptUtil.compare = jest.fn();
 
     const { signUpService } = createAuthService(
       fakeFindUserByEmail,
       fakeSignJwt,
+      fakeBcryptUtil,
       fakeCreateUser,
     );
 
@@ -363,7 +419,7 @@ describe("회원가입 서비스 테스트", () => {
     const fakeUser = {
       id: 2,
       email: "new@asd.com",
-      password: "5678",
+      password: "hashedPassword",
       username: "newuser",
     };
 
@@ -373,13 +429,19 @@ describe("회원가입 서비스 테스트", () => {
     const fakeCreateUser = jest
       .fn<UserRepo["createUser"]>()
       .mockResolvedValue(fakeUser);
-    const fakeSignJwt = jest.fn<JwtUtil["signJwt"]>().mockImplementation(() => {
-      throw new Error("토큰 생성 실패");
-    });
+    const fakeSignJwt = jest
+      .fn<JwtContract["signJwt"]>()
+      .mockImplementation(() => {
+        throw new Error("토큰 생성 실패");
+      });
+    const fakeBcryptUtil = jest.fn<BcryptContract>() as unknown as BcryptContract;
+    fakeBcryptUtil.hash = jest.fn().mockResolvedValue("hashedPassword");
+    fakeBcryptUtil.compare = jest.fn();
 
     const { signUpService } = createAuthService(
       fakeFindUserByEmail,
       fakeSignJwt,
+      fakeBcryptUtil,
       fakeCreateUser,
     );
 
@@ -396,11 +458,15 @@ describe("회원가입 서비스 테스트", () => {
     const fakeFindUserByEmail = jest
       .fn<UserRepo["findUserByEmail"]>()
       .mockResolvedValue(null);
-    const fakeSignJwt = jest.fn<JwtUtil["signJwt"]>();
+    const fakeSignJwt = jest.fn<JwtContract["signJwt"]>();
+    const fakeBcryptUtil = jest.fn<BcryptContract>() as unknown as BcryptContract;
+    fakeBcryptUtil.hash = jest.fn();
+    fakeBcryptUtil.compare = jest.fn();
 
     const { signUpService } = createAuthService(
       fakeFindUserByEmail,
       fakeSignJwt,
+      fakeBcryptUtil,
       null as any,
     );
 
@@ -416,29 +482,33 @@ describe("회원가입 서비스 테스트", () => {
   test("findUserByEmail이 undefined를 반환해도 새 사용자 생성을 진행한다", async () => {
     const fakeUser = {
       id: 3,
-      email: "undefined-case@asd.com",
-      password: "5678",
+      email: "undef@asd.com",
+      password: "hashedPassword",
       username: "undefuser",
     };
-    const fakeToken = "undefined-token";
+    const fakeToken = "undef-token";
 
     const fakeFindUserByEmail = jest
       .fn<UserRepo["findUserByEmail"]>()
-      .mockResolvedValue(undefined as any);
+      .mockResolvedValue(undefined);
     const fakeCreateUser = jest
       .fn<UserRepo["createUser"]>()
       .mockResolvedValue(fakeUser);
     const fakeSignJwt = jest
-      .fn<JwtUtil["signJwt"]>()
+      .fn<JwtContract["signJwt"]>()
       .mockReturnValue(fakeToken);
+    const fakeBcryptUtil = jest.fn<BcryptContract>() as unknown as BcryptContract;
+    fakeBcryptUtil.hash = jest.fn().mockResolvedValue("hashedPassword");
+    fakeBcryptUtil.compare = jest.fn();
 
     const { signUpService } = createAuthService(
       fakeFindUserByEmail,
       fakeSignJwt,
+      fakeBcryptUtil,
       fakeCreateUser,
     );
     const token = await signUpService({
-      email: "undefined-case@asd.com",
+      email: "undef@asd.com",
       password: "5678",
       username: "undefuser",
     });
@@ -451,7 +521,7 @@ describe("회원가입 서비스 테스트", () => {
     const fakeUser = {
       id: 5,
       email: "",
-      password: "5678",
+      password: "hashedPassword",
       username: "emptyuser",
     };
     const fakeToken = "empty-email-token";
@@ -463,12 +533,16 @@ describe("회원가입 서비스 테스트", () => {
       .fn<UserRepo["createUser"]>()
       .mockResolvedValue(fakeUser);
     const fakeSignJwt = jest
-      .fn<JwtUtil["signJwt"]>()
+      .fn<JwtContract["signJwt"]>()
       .mockReturnValue(fakeToken);
+    const fakeBcryptUtil = jest.fn<BcryptContract>() as unknown as BcryptContract;
+    fakeBcryptUtil.hash = jest.fn().mockResolvedValue("hashedPassword");
+    fakeBcryptUtil.compare = jest.fn();
 
     const { signUpService } = createAuthService(
       fakeFindUserByEmail,
       fakeSignJwt,
+      fakeBcryptUtil,
       fakeCreateUser,
     );
     const token = await signUpService({
@@ -499,11 +573,17 @@ describe("회원가입 서비스 테스트", () => {
     const fakeCreateUser = jest
       .fn<UserRepo["createUser"]>()
       .mockResolvedValue(invalidUser as any);
-    const fakeSignJwt = jest.fn<JwtUtil["signJwt"]>().mockReturnValue("token");
+    const fakeSignJwt = jest
+      .fn<JwtContract["signJwt"]>()
+      .mockReturnValue("token");
+    const fakeBcryptUtil = jest.fn<BcryptContract>() as unknown as BcryptContract;
+    fakeBcryptUtil.hash = jest.fn().mockResolvedValue("hashedPassword");
+    fakeBcryptUtil.compare = jest.fn();
 
     const { signUpService } = createAuthService(
       fakeFindUserByEmail,
       fakeSignJwt,
+      fakeBcryptUtil,
       fakeCreateUser,
     );
 
