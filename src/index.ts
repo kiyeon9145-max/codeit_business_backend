@@ -7,6 +7,7 @@ import { createMemoController } from "./controllers/memo.controller.js";
 import { createUserController } from "./controllers/user.controller.js";
 import { createAuthService } from "./services/auth.service.js";
 import { createMemoService } from "./services/memo.service.js";
+import { createUserService } from "./services/user.service.js";
 import { createUserRepo } from "./repos/user.repo.js";
 import { createMemoRepo } from "./repos/memo.repo.js";
 import { signJwt } from "./utils/jwt.util.js";
@@ -14,7 +15,8 @@ import { createBcryptUtil } from "./utils/bcrypt.util.js";
 import { BusinessException } from "./shared/business.exception.js";
 import { TechnicalException } from "./shared/technical.exception.js";
 
-const { findUserByEmail, createUser } = createUserRepo();
+const userRepo = createUserRepo();
+const { findUserByEmail, createUser, findUserById } = userRepo;
 const bcryptUtil = createBcryptUtil();
 const authService = createAuthService(findUserByEmail, signJwt, bcryptUtil, createUser);
 const authController = createAuthController(authService);
@@ -23,7 +25,8 @@ const memoRepo = createMemoRepo();
 const memoService = createMemoService(memoRepo);
 const memoController = createMemoController(memoService);
 
-const userController = createUserController();
+const userService = createUserService(userRepo);
+const userController = createUserController(userService);
 
 const app = express();
 

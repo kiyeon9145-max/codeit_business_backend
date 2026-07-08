@@ -85,6 +85,22 @@ describe("메모 서비스 테스트", () => {
         "메모를 찾을 수 없습니다",
       );
     });
+
+    test("repo.findById()가 실패하면 예외를 전파한다", async () => {
+      const fakeMemoRepo: MemoRepo = {
+        findAll: jest.fn<MemoRepo["findAll"]>(),
+        findById: jest
+          .fn<MemoRepo["findById"]>()
+          .mockRejectedValue(new Error("DB 오류")),
+        create: jest.fn<MemoRepo["create"]>(),
+        update: jest.fn<MemoRepo["update"]>(),
+        delete: jest.fn<MemoRepo["delete"]>(),
+      };
+
+      const memoService = createMemoService(fakeMemoRepo);
+
+      await expect(memoService.getMemoById(1)).rejects.toThrow("DB 오류");
+    });
   });
 
   describe("createMemo", () => {
@@ -160,6 +176,68 @@ describe("메모 서비스 테스트", () => {
           authorId: 1,
         }),
       ).rejects.toThrow("내용을 입력해주세요");
+    });
+
+    test("제목이 공백만 있으면 에러를 던진다", async () => {
+      const fakeMemoRepo: MemoRepo = {
+        findAll: jest.fn<MemoRepo["findAll"]>(),
+        findById: jest.fn<MemoRepo["findById"]>(),
+        create: jest.fn<MemoRepo["create"]>(),
+        update: jest.fn<MemoRepo["update"]>(),
+        delete: jest.fn<MemoRepo["delete"]>(),
+      };
+
+      const memoService = createMemoService(fakeMemoRepo);
+
+      await expect(
+        memoService.createMemo({
+          title: "   ",
+          content: "내용",
+          authorId: 1,
+        }),
+      ).rejects.toThrow("제목을 입력해주세요");
+    });
+
+    test("내용이 공백만 있으면 에러를 던진다", async () => {
+      const fakeMemoRepo: MemoRepo = {
+        findAll: jest.fn<MemoRepo["findAll"]>(),
+        findById: jest.fn<MemoRepo["findById"]>(),
+        create: jest.fn<MemoRepo["create"]>(),
+        update: jest.fn<MemoRepo["update"]>(),
+        delete: jest.fn<MemoRepo["delete"]>(),
+      };
+
+      const memoService = createMemoService(fakeMemoRepo);
+
+      await expect(
+        memoService.createMemo({
+          title: "제목",
+          content: "   ",
+          authorId: 1,
+        }),
+      ).rejects.toThrow("내용을 입력해주세요");
+    });
+
+    test("repo.create()가 실패하면 예외를 전파한다", async () => {
+      const fakeMemoRepo: MemoRepo = {
+        findAll: jest.fn<MemoRepo["findAll"]>(),
+        findById: jest.fn<MemoRepo["findById"]>(),
+        create: jest
+          .fn<MemoRepo["create"]>()
+          .mockRejectedValue(new Error("DB 오류")),
+        update: jest.fn<MemoRepo["update"]>(),
+        delete: jest.fn<MemoRepo["delete"]>(),
+      };
+
+      const memoService = createMemoService(fakeMemoRepo);
+
+      await expect(
+        memoService.createMemo({
+          title: "제목",
+          content: "내용",
+          authorId: 1,
+        }),
+      ).rejects.toThrow("DB 오류");
     });
   });
 
@@ -242,6 +320,133 @@ describe("메모 서비스 테스트", () => {
         memoService.updateMemo(1, { title: "", content: "" }),
       ).rejects.toThrow("수정할 내용이 없습니다");
     });
+
+    test("title과 content 모두 undefined이면 에러를 던진다", async () => {
+      const fakeMemoRepo: MemoRepo = {
+        findAll: jest.fn<MemoRepo["findAll"]>(),
+        findById: jest
+          .fn<MemoRepo["findById"]>()
+          .mockResolvedValue({
+            id: 1,
+            title: "메모",
+            content: "내용",
+            authorId: 1,
+            createdAt: new Date(),
+          }),
+        create: jest.fn<MemoRepo["create"]>(),
+        update: jest.fn<MemoRepo["update"]>(),
+        delete: jest.fn<MemoRepo["delete"]>(),
+      };
+
+      const memoService = createMemoService(fakeMemoRepo);
+
+      await expect(
+        memoService.updateMemo(1, {}),
+      ).rejects.toThrow("수정할 내용이 없습니다");
+    });
+
+    test("content만 수정한다", async () => {
+      const existingMemo: Article = {
+        id: 1,
+        title: "기존 메모",
+        content: "기존 내용",
+        authorId: 1,
+        createdAt: new Date(),
+      };
+
+      const updatedMemo: Article = {
+        ...existingMemo,
+        content: "새로운 내용",
+      };
+
+      const fakeMemoRepo: MemoRepo = {
+        findAll: jest.fn<MemoRepo["findAll"]>(),
+        findById: jest
+          .fn<MemoRepo["findById"]>()
+          .mockResolvedValue(existingMemo),
+        create: jest.fn<MemoRepo["create"]>(),
+        update: jest
+          .fn<MemoRepo["update"]>()
+          .mockResolvedValue(updatedMemo),
+        delete: jest.fn<MemoRepo["delete"]>(),
+      };
+
+      const memoService = createMemoService(fakeMemoRepo);
+      const result = await memoService.updateMemo(1, {
+        content: "새로운 내용",
+      });
+
+      expect(result).toEqual(updatedMemo);
+      expect(fakeMemoRepo.update).toHaveBeenCalledWith(1, {
+        content: "새로운 내용",
+      });
+    });
+
+    test("title과 content를 모두 수정한다", async () => {
+      const existingMemo: Article = {
+        id: 1,
+        title: "기존 메모",
+        content: "기존 내용",
+        authorId: 1,
+        createdAt: new Date(),
+      };
+
+      const updatedMemo: Article = {
+        ...existingMemo,
+        title: "새 제목",
+        content: "새 내용",
+      };
+
+      const fakeMemoRepo: MemoRepo = {
+        findAll: jest.fn<MemoRepo["findAll"]>(),
+        findById: jest
+          .fn<MemoRepo["findById"]>()
+          .mockResolvedValue(existingMemo),
+        create: jest.fn<MemoRepo["create"]>(),
+        update: jest
+          .fn<MemoRepo["update"]>()
+          .mockResolvedValue(updatedMemo),
+        delete: jest.fn<MemoRepo["delete"]>(),
+      };
+
+      const memoService = createMemoService(fakeMemoRepo);
+      const result = await memoService.updateMemo(1, {
+        title: "새 제목",
+        content: "새 내용",
+      });
+
+      expect(result).toEqual(updatedMemo);
+      expect(fakeMemoRepo.update).toHaveBeenCalledWith(1, {
+        title: "새 제목",
+        content: "새 내용",
+      });
+    });
+
+    test("repo.update()가 실패하면 예외를 전파한다", async () => {
+      const fakeMemoRepo: MemoRepo = {
+        findAll: jest.fn<MemoRepo["findAll"]>(),
+        findById: jest
+          .fn<MemoRepo["findById"]>()
+          .mockResolvedValue({
+            id: 1,
+            title: "메모",
+            content: "내용",
+            authorId: 1,
+            createdAt: new Date(),
+          }),
+        create: jest.fn<MemoRepo["create"]>(),
+        update: jest
+          .fn<MemoRepo["update"]>()
+          .mockRejectedValue(new Error("DB 오류")),
+        delete: jest.fn<MemoRepo["delete"]>(),
+      };
+
+      const memoService = createMemoService(fakeMemoRepo);
+
+      await expect(
+        memoService.updateMemo(1, { title: "새 제목" }),
+      ).rejects.toThrow("DB 오류");
+    });
   });
 
   describe("deleteMemo", () => {
@@ -289,6 +494,66 @@ describe("메모 서비스 테스트", () => {
       await expect(memoService.deleteMemo(999)).rejects.toThrow(
         "메모를 찾을 수 없습니다",
       );
+    });
+
+    test("repo.delete()가 실패하면 예외를 전파한다", async () => {
+      const fakeMemoRepo: MemoRepo = {
+        findAll: jest.fn<MemoRepo["findAll"]>(),
+        findById: jest
+          .fn<MemoRepo["findById"]>()
+          .mockResolvedValue({
+            id: 1,
+            title: "메모",
+            content: "내용",
+            authorId: 1,
+            createdAt: new Date(),
+          }),
+        create: jest.fn<MemoRepo["create"]>(),
+        update: jest.fn<MemoRepo["update"]>(),
+        delete: jest
+          .fn<MemoRepo["delete"]>()
+          .mockRejectedValue(new Error("DB 오류")),
+      };
+
+      const memoService = createMemoService(fakeMemoRepo);
+
+      await expect(memoService.deleteMemo(1)).rejects.toThrow("DB 오류");
+    });
+  });
+
+  describe("getAllMemos - 추가 엣지 케이스", () => {
+    test("메모가 없으면 빈 배열을 반환한다", async () => {
+      const fakeMemoRepo: MemoRepo = {
+        findAll: jest
+          .fn<MemoRepo["findAll"]>()
+          .mockResolvedValue([]),
+        findById: jest.fn<MemoRepo["findById"]>(),
+        create: jest.fn<MemoRepo["create"]>(),
+        update: jest.fn<MemoRepo["update"]>(),
+        delete: jest.fn<MemoRepo["delete"]>(),
+      };
+
+      const memoService = createMemoService(fakeMemoRepo);
+      const result = await memoService.getAllMemos();
+
+      expect(result).toEqual([]);
+      expect(fakeMemoRepo.findAll).toHaveBeenCalledTimes(1);
+    });
+
+    test("repo.findAll()이 실패하면 예외를 전파한다", async () => {
+      const fakeMemoRepo: MemoRepo = {
+        findAll: jest
+          .fn<MemoRepo["findAll"]>()
+          .mockRejectedValue(new Error("DB 오류")),
+        findById: jest.fn<MemoRepo["findById"]>(),
+        create: jest.fn<MemoRepo["create"]>(),
+        update: jest.fn<MemoRepo["update"]>(),
+        delete: jest.fn<MemoRepo["delete"]>(),
+      };
+
+      const memoService = createMemoService(fakeMemoRepo);
+
+      await expect(memoService.getAllMemos()).rejects.toThrow("DB 오류");
     });
   });
 });

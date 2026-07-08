@@ -13,6 +13,13 @@ export const createUserRepo = (): UserRepo => {
     return foundUser;
   };
 
+  const findUserById = async (id: number) => {
+    const foundUser = await prismaClient.user.findUnique({
+      where: { id },
+    });
+    return foundUser;
+  };
+
   const createUser = async (data: {
     email: string;
     hashedPassword: string;
@@ -28,5 +35,5 @@ export const createUserRepo = (): UserRepo => {
     return newUser;
   };
 
-  return { findUserByEmail, createUser };
+  return { findUserByEmail, findUserById, createUser };
 };
