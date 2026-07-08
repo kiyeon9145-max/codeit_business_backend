@@ -297,7 +297,7 @@ describe("메모 서비스 테스트", () => {
       ).rejects.toThrow("메모를 찾을 수 없습니다");
     });
 
-    test("수정할 내용이 없으면 에러를 던진다", async () => {
+    test("title과 content가 모두 undefined이면 에러를 던진다", async () => {
       const fakeMemoRepo: MemoRepo = {
         findAll: jest.fn<MemoRepo["findAll"]>(),
         findById: jest
@@ -317,8 +317,56 @@ describe("메모 서비스 테스트", () => {
       const memoService = createMemoService(fakeMemoRepo);
 
       await expect(
-        memoService.updateMemo(1, { title: "", content: "" }),
+        memoService.updateMemo(1, {}),
       ).rejects.toThrow("수정할 내용이 없습니다");
+    });
+
+    test("title이 공백만 있으면 에러를 던진다", async () => {
+      const fakeMemoRepo: MemoRepo = {
+        findAll: jest.fn<MemoRepo["findAll"]>(),
+        findById: jest
+          .fn<MemoRepo["findById"]>()
+          .mockResolvedValue({
+            id: 1,
+            title: "메모",
+            content: "내용",
+            authorId: 1,
+            createdAt: new Date(),
+          }),
+        create: jest.fn<MemoRepo["create"]>(),
+        update: jest.fn<MemoRepo["update"]>(),
+        delete: jest.fn<MemoRepo["delete"]>(),
+      };
+
+      const memoService = createMemoService(fakeMemoRepo);
+
+      await expect(
+        memoService.updateMemo(1, { title: "   " }),
+      ).rejects.toThrow("제목을 입력해주세요");
+    });
+
+    test("content가 공백만 있으면 에러를 던진다", async () => {
+      const fakeMemoRepo: MemoRepo = {
+        findAll: jest.fn<MemoRepo["findAll"]>(),
+        findById: jest
+          .fn<MemoRepo["findById"]>()
+          .mockResolvedValue({
+            id: 1,
+            title: "메모",
+            content: "내용",
+            authorId: 1,
+            createdAt: new Date(),
+          }),
+        create: jest.fn<MemoRepo["create"]>(),
+        update: jest.fn<MemoRepo["update"]>(),
+        delete: jest.fn<MemoRepo["delete"]>(),
+      };
+
+      const memoService = createMemoService(fakeMemoRepo);
+
+      await expect(
+        memoService.updateMemo(1, { content: "   " }),
+      ).rejects.toThrow("내용을 입력해주세요");
     });
 
     test("title과 content 모두 undefined이면 에러를 던진다", async () => {

@@ -31,8 +31,18 @@ export const createMemoService = (memoRepo: MemoRepo): MemoService => {
     // 해당 메모가 존재하는지 확인
     await getMemoById(id);
 
+    // title이 있으면 공백 검증
+    if (data.title !== undefined && data.title.trim() === "") {
+      throw new BusinessException("제목을 입력해주세요");
+    }
+
+    // content가 있으면 공백 검증
+    if (data.content !== undefined && data.content.trim() === "") {
+      throw new BusinessException("내용을 입력해주세요");
+    }
+
     // 변경할 데이터가 없으면 에러
-    if ((data.title === "" || !data.title) && (data.content === "" || !data.content)) {
+    if (!data.title && !data.content) {
       throw new BusinessException("수정할 내용이 없습니다");
     }
 
