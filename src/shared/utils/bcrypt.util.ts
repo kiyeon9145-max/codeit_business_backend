@@ -6,7 +6,10 @@ export const createBcryptUtil = (): IBcryptContract => {
     return bcrypt.hash(params.password, params.saltRounds);
   };
 
-  const compare = async (params: { password: string; hashedPassword: string }) => {
+  const compare = async (params: {
+    password: string;
+    hashedPassword: string;
+  }) => {
     return bcrypt.compare(params.password, params.hashedPassword);
   };
 

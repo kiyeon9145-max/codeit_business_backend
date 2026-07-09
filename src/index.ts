@@ -5,30 +5,27 @@ import morgan from "morgan";
 import { createAuthController } from "./inbound/controllers/auth.controller.js";
 import { createMemoController } from "./inbound/controllers/memo.controller.js";
 import { createUserController } from "./inbound/controllers/user.controller.js";
-import { createAuthService } from "./application/services/auth.service.impl.js";
-import { createUserService } from "./application/services/user.service.js";
-import { createMemoService } from "./application/services/memo.service.js";
+import { createAuthService } from "./application/services/auth.service.js";
 import { createUserRepo } from "./outbound/repos/user.repo.js";
-import { createMemoRepo } from "./outbound/repos/memo.repo.js";
-import { jwtUtil } from "./shared/utils/jwt.util.js";
+import { signJwt, jwtUtil } from "./shared/utils/jwt.util.js";
 import { bcryptUtil } from "./shared/utils/bcrypt.util.js";
-import { BusinessException } from "./shared/exception.ts/business.exception.js";
+import { BusinessException } from "./shared/exception.ts/business.exception.js"; 
 import { TechnicalException } from "./shared/exception.ts/technical.exception.js"; 
+import { createAuthMiddleware } from "./inbound/middlewares/auth.middleware.js";
+
 
 const userRepo = createUserRepo();
-const { findUserByEmail, createUser } = userRepo;
+const { findUserByEmail, createUser, findUserById } = userRepo;
 const { signIn: signInService, signUp: signUpService } = createAuthService(
   findUserByEmail,
   createUser,
-  jwtUtil.signJwt,
+  signJwt,
   bcryptUtil,
 );
-const userService = createUserService(userRepo);
-const memoRepo = createMemoRepo();
-const memoService = createMemoService(memoRepo);
+const authMiddleware = createAuthMiddleware(jwtUtil.verifyJwt);
 const authController = createAuthController(signInService, signUpService);
-const userController = createUserController(userService);
-const memoController = createMemoController(memoService);
+const userController = createUserController(findUserById, authMiddleware);
+const memoController = createMemoController(authMiddleware);
 
 const app = express();
 

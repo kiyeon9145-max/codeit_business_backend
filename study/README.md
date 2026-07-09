@@ -22,6 +22,7 @@
    /rewind: 대화 복구
 
 4. 기타
+
 - permission
 - rule
 - hook

@@ -1,13 +1,13 @@
 import { IUserRepo } from "../contracts/user-repo.contract.js";
-import { IJwtContract } from "../contracts/jwt.contract.js";
-import { IBcryptContract } from "../contracts/bcrypt.contract.js";
-import { BusinessException } from "../../shared/exception.ts/business.exception.js";
+import { IJwtUtil } from "../../shared/contracts/jwt.contract.js"; 
+import { IHashUtil } from "../contracts/bcrypt.contract.js";
+import { BusinessException } from "../../shared/exception.ts/business.exception.js"; 
 
 export const createAuthService = (
   findUserByEmail: IUserRepo["findUserByEmail"],
   createUser: IUserRepo["createUser"],
-  signJwt: IJwtContract["signJwt"],
-  hashUtil: IBcryptContract,
+  signJwt: IJwtUtil["signJwt"],
+  hashUtil: IHashUtil,
 ) => {
   const signIn = async (params: { email: string; password: string }) => {
     const { email, password } = params;
@@ -59,3 +59,5 @@ export const createAuthService = (
 
   return { signIn, signUp };
 };
+
+export type AuthServiceType = ReturnType<typeof createAuthService>;

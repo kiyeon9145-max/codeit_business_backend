@@ -1,8 +1,11 @@
 import { Request, Response, NextFunction } from "express";
-import { IJwtUtil } from "../../application/contracts/jwt.contract.js";
-import { BusinessException } from "../../shared/exception.ts/business.exception.js"; 
-import { TechnicalException, TechnicalExceptionCode } from "../../shared/exception.ts/technical.exception.js";
-
+import { IJwtUtil } from "../../shared/contracts/jwt.contract.js";
+import { BusinessException } from "../../shared/exception.ts/business.exception.js";
+import {
+  TechnicalException,
+  TechnicalExceptionCode,
+} from "../../shared/exception.ts/technical.exception.js";
+import { create } from "node:domain";
 
 export const createAuthMiddleware = (verifyJwt: IJwtUtil["verifyJwt"]) => {
   const authMiddleware = (req: Request, res: Response, next: NextFunction) => {
@@ -15,7 +18,9 @@ export const createAuthMiddleware = (verifyJwt: IJwtUtil["verifyJwt"]) => {
 
     // 토큰을 검증하고 만료기간을 체크
     try {
-      const decoded = verifyJwt(token);
+      const decoded = verifyJwt(token) as { userId: number };
+      req.userId = decoded.userId;
+      next();
     } catch (err) {
       if (err instanceof TechnicalException) {
         if (err.code === TechnicalExceptionCode.JWT_VERIFY_FAILED) {
@@ -34,3 +39,5 @@ export const createAuthMiddleware = (verifyJwt: IJwtUtil["verifyJwt"]) => {
 
   return authMiddleware;
 };
+
+export type AuthMiddlewareType = ReturnType<typeof createAuthMiddleware>

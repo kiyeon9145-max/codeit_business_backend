@@ -1,7 +1,7 @@
 import { jest, describe, test, expect } from "@jest/globals";
-import { createAuthService } from "./auth.service.impl.js";
+import { createAuthService } from "./auth.service.js";
 import type { IUserRepo } from "../contracts/user-repo.contract.js";
-import type { IJwtContract } from "../contracts/jwt.contract.js";
+import type { IJwtUtil } from "../../shared/contracts/jwt.contract.js";
 import type { IBcryptContract } from "../contracts/bcrypt.contract.js";
 
 describe("로그인", () => {
@@ -22,7 +22,7 @@ describe("로그인", () => {
       .fn<IUserRepo["createUser"]>()
       .mockResolvedValue(fakeUser);
     const fakeSignJwt = jest
-      .fn<IJwtContract["signJwt"]>()
+      .fn<IJwtUtil["signJwt"]>()
       .mockReturnValue(fakeToken);
     const fakeBcryptUtil = {
       hash: jest.fn<IBcryptContract["hash"]>().mockResolvedValue("hashed"),
@@ -61,7 +61,9 @@ describe("로그인", () => {
     const fakeCreateUser = jest
       .fn<IUserRepo["createUser"]>()
       .mockResolvedValue({} as never);
-    const fakeSignJwt = jest.fn<IJwtContract["signJwt"]>().mockReturnValue("asd");
+    const fakeSignJwt = jest
+      .fn<IJwtUtil["signJwt"]>()
+      .mockReturnValue("asd");
     const fakeBcryptUtil = {
       hash: jest.fn<IBcryptContract["hash"]>().mockResolvedValue("hashed"),
       compare: jest.fn<IBcryptContract["compare"]>().mockResolvedValue(false),
@@ -87,7 +89,9 @@ describe("로그인", () => {
     const fakeCreateUser = jest
       .fn<IUserRepo["createUser"]>()
       .mockResolvedValue({} as never);
-    const fakeSignJwt = jest.fn<IJwtContract["signJwt"]>().mockReturnValue("asd");
+    const fakeSignJwt = jest
+      .fn<IJwtUtil["signJwt"]>()
+      .mockReturnValue("asd");
     const fakeBcryptUtil = {
       hash: jest.fn<IBcryptContract["hash"]>().mockResolvedValue("hashed"),
       compare: jest.fn<IBcryptContract["compare"]>().mockResolvedValue(false),
@@ -120,7 +124,9 @@ describe("로그인", () => {
     const fakeCreateUser = jest
       .fn<IUserRepo["createUser"]>()
       .mockResolvedValue(fakeUser);
-    const fakeSignJwt = jest.fn<IJwtContract["signJwt"]>().mockReturnValue("asd");
+    const fakeSignJwt = jest
+      .fn<IJwtUtil["signJwt"]>()
+      .mockReturnValue("asd");
     const fakeBcryptUtil = {
       hash: jest.fn<IBcryptContract["hash"]>().mockResolvedValue("hashed"),
       compare: jest.fn<IBcryptContract["compare"]>().mockResolvedValue(false),
@@ -148,7 +154,9 @@ describe("로그인", () => {
     const fakeCreateUser = jest
       .fn<IUserRepo["createUser"]>()
       .mockResolvedValue({} as never);
-    const fakeSignJwt = jest.fn<IJwtContract["signJwt"]>().mockReturnValue("asd");
+    const fakeSignJwt = jest
+      .fn<IJwtUtil["signJwt"]>()
+      .mockReturnValue("asd");
     const fakeBcryptUtil = {
       hash: jest.fn<IBcryptContract["hash"]>().mockResolvedValue("hashed"),
       compare: jest.fn<IBcryptContract["compare"]>().mockResolvedValue(false),
@@ -185,10 +193,12 @@ describe("회원가입", () => {
       .fn<IUserRepo["createUser"]>()
       .mockResolvedValue(newUser);
     const fakeSignJwt = jest
-      .fn<IJwtContract["signJwt"]>()
+      .fn<IJwtUtil["signJwt"]>()
       .mockReturnValue(fakeToken);
     const fakeBcryptUtil = {
-      hash: jest.fn<IBcryptContract["hash"]>().mockResolvedValue("hashed_password"),
+      hash: jest
+        .fn<IBcryptContract["hash"]>()
+        .mockResolvedValue("hashed_password"),
       compare: jest.fn<IBcryptContract["compare"]>().mockResolvedValue(false),
     };
 
@@ -235,7 +245,9 @@ describe("회원가입", () => {
     const fakeCreateUser = jest
       .fn<IUserRepo["createUser"]>()
       .mockResolvedValue({} as never);
-    const fakeSignJwt = jest.fn<IJwtContract["signJwt"]>().mockReturnValue("token");
+    const fakeSignJwt = jest
+      .fn<IJwtUtil["signJwt"]>()
+      .mockReturnValue("token");
     const fakeBcryptUtil = {
       hash: jest.fn<IBcryptContract["hash"]>().mockResolvedValue("hashed"),
       compare: jest.fn<IBcryptContract["compare"]>().mockResolvedValue(false),
@@ -268,9 +280,13 @@ describe("회원가입", () => {
     const fakeCreateUser = jest
       .fn<IUserRepo["createUser"]>()
       .mockRejectedValue(dbError);
-    const fakeSignJwt = jest.fn<IJwtContract["signJwt"]>().mockReturnValue("token");
+    const fakeSignJwt = jest
+      .fn<IJwtUtil["signJwt"]>()
+      .mockReturnValue("token");
     const fakeBcryptUtil = {
-      hash: jest.fn<IBcryptContract["hash"]>().mockResolvedValue("hashed_password"),
+      hash: jest
+        .fn<IBcryptContract["hash"]>()
+        .mockResolvedValue("hashed_password"),
       compare: jest.fn<IBcryptContract["compare"]>().mockResolvedValue(false),
     };
 
@@ -300,7 +316,9 @@ describe("회원가입", () => {
     const fakeCreateUser = jest
       .fn<IUserRepo["createUser"]>()
       .mockResolvedValue({} as never);
-    const fakeSignJwt = jest.fn<IJwtContract["signJwt"]>().mockReturnValue("token");
+    const fakeSignJwt = jest
+      .fn<IJwtUtil["signJwt"]>()
+      .mockReturnValue("token");
     const fakeBcryptUtil = {
       hash: jest.fn<IBcryptContract["hash"]>().mockResolvedValue("hashed"),
       compare: jest.fn<IBcryptContract["compare"]>().mockResolvedValue(false),
@@ -339,12 +357,14 @@ describe("회원가입", () => {
       .fn<IUserRepo["createUser"]>()
       .mockResolvedValue(newUser);
     const fakeSignJwt = jest
-      .fn<IJwtContract["signJwt"]>()
+      .fn<IJwtUtil["signJwt"]>()
       .mockImplementation(() => {
         throw jwtError;
       });
     const fakeBcryptUtil = {
-      hash: jest.fn<IBcryptContract["hash"]>().mockResolvedValue("hashed_password"),
+      hash: jest
+        .fn<IBcryptContract["hash"]>()
+        .mockResolvedValue("hashed_password"),
       compare: jest.fn<IBcryptContract["compare"]>().mockResolvedValue(false),
     };
 
@@ -380,10 +400,12 @@ describe("회원가입", () => {
       .fn<IUserRepo["createUser"]>()
       .mockResolvedValue(newUser as never);
     const fakeSignJwt = jest
-      .fn<IJwtContract["signJwt"]>()
+      .fn<IJwtUtil["signJwt"]>()
       .mockReturnValue(fakeToken);
     const fakeBcryptUtil = {
-      hash: jest.fn<IBcryptContract["hash"]>().mockResolvedValue("hashed_password"),
+      hash: jest
+        .fn<IBcryptContract["hash"]>()
+        .mockResolvedValue("hashed_password"),
       compare: jest.fn<IBcryptContract["compare"]>().mockResolvedValue(false),
     };
 
@@ -422,10 +444,14 @@ describe("회원가입", () => {
     const fakeCreateUser = jest
       .fn<IUserRepo["createUser"]>()
       .mockResolvedValue({} as never);
-    const fakeSignJwt = jest.fn<IJwtContract["signJwt"]>().mockReturnValue("asd");
+    const fakeSignJwt = jest
+      .fn<IJwtUtil["signJwt"]>()
+      .mockReturnValue("asd");
     const fakeBcryptUtil = {
       hash: jest.fn<IBcryptContract["hash"]>().mockResolvedValue("hashed"),
-      compare: jest.fn<IBcryptContract["compare"]>().mockRejectedValue(bcryptError),
+      compare: jest
+        .fn<IBcryptContract["compare"]>()
+        .mockRejectedValue(bcryptError),
     };
 
     const { signIn: signInService } = createAuthService(
@@ -457,7 +483,7 @@ describe("회원가입", () => {
       .fn<IUserRepo["createUser"]>()
       .mockResolvedValue({} as never);
     const fakeSignJwt = jest
-      .fn<IJwtContract["signJwt"]>()
+      .fn<IJwtUtil["signJwt"]>()
       .mockImplementation(() => {
         throw jwtError;
       });
@@ -492,7 +518,9 @@ describe("회원가입", () => {
     const fakeCreateUser = jest
       .fn<IUserRepo["createUser"]>()
       .mockResolvedValue({} as never);
-    const fakeSignJwt = jest.fn<IJwtContract["signJwt"]>().mockReturnValue("asd");
+    const fakeSignJwt = jest
+      .fn<IJwtUtil["signJwt"]>()
+      .mockReturnValue("asd");
     const fakeBcryptUtil = {
       hash: jest.fn<IBcryptContract["hash"]>().mockResolvedValue("hashed"),
       compare: jest.fn<IBcryptContract["compare"]>().mockResolvedValue(false),
@@ -521,7 +549,9 @@ describe("회원가입", () => {
     const fakeCreateUser = jest
       .fn<IUserRepo["createUser"]>()
       .mockResolvedValue({} as never);
-    const fakeSignJwt = jest.fn<IJwtContract["signJwt"]>().mockReturnValue("asd");
+    const fakeSignJwt = jest
+      .fn<IJwtUtil["signJwt"]>()
+      .mockReturnValue("asd");
     const fakeBcryptUtil = {
       hash: jest.fn<IBcryptContract["hash"]>().mockResolvedValue("hashed"),
       compare: jest.fn<IBcryptContract["compare"]>().mockResolvedValue(false),
@@ -549,7 +579,9 @@ describe("회원가입", () => {
     const fakeCreateUser = jest
       .fn<IUserRepo["createUser"]>()
       .mockResolvedValue({} as never);
-    const fakeSignJwt = jest.fn<IJwtContract["signJwt"]>().mockReturnValue("token");
+    const fakeSignJwt = jest
+      .fn<IJwtUtil["signJwt"]>()
+      .mockReturnValue("token");
     const fakeBcryptUtil = {
       hash: jest.fn<IBcryptContract["hash"]>().mockRejectedValue(bcryptError),
       compare: jest.fn<IBcryptContract["compare"]>().mockResolvedValue(false),
@@ -589,10 +621,12 @@ describe("회원가입", () => {
       .fn<IUserRepo["createUser"]>()
       .mockResolvedValue(newUser);
     const fakeSignJwt = jest
-      .fn<IJwtContract["signJwt"]>()
+      .fn<IJwtUtil["signJwt"]>()
       .mockReturnValue(fakeToken);
     const fakeBcryptUtil = {
-      hash: jest.fn<IBcryptContract["hash"]>().mockResolvedValue("hashed_empty"),
+      hash: jest
+        .fn<IBcryptContract["hash"]>()
+        .mockResolvedValue("hashed_empty"),
       compare: jest.fn<IBcryptContract["compare"]>().mockResolvedValue(false),
     };
 
@@ -637,10 +671,12 @@ describe("회원가입", () => {
       .fn<IUserRepo["createUser"]>()
       .mockResolvedValue(newUser);
     const fakeSignJwt = jest
-      .fn<IJwtContract["signJwt"]>()
+      .fn<IJwtUtil["signJwt"]>()
       .mockReturnValue(fakeToken);
     const fakeBcryptUtil = {
-      hash: jest.fn<IBcryptContract["hash"]>().mockResolvedValue("hashed_password"),
+      hash: jest
+        .fn<IBcryptContract["hash"]>()
+        .mockResolvedValue("hashed_password"),
       compare: jest.fn<IBcryptContract["compare"]>().mockResolvedValue(false),
     };
 

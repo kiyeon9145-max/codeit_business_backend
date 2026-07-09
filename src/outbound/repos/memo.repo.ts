@@ -18,13 +18,20 @@ export const createMemoRepo = (): IMemoRepo => {
     });
   };
 
-  const create = async (data: { title: string; content: string; authorId: number }) => {
+  const create = async (data: {
+    title: string;
+    content: string;
+    authorId: number;
+  }) => {
     return prismaClient.article.create({
       data,
     });
   };
 
-  const update = async (id: number, data: { title?: string; content?: string }) => {
+  const update = async (
+    id: number,
+    data: { title?: string; content?: string },
+  ) => {
     return prismaClient.article.update({
       where: { id },
       data,

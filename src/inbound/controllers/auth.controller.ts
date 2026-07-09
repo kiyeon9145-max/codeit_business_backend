@@ -1,12 +1,12 @@
 import { Router, Request, Response, NextFunction } from "express";
 import { z } from "zod";
-import { createAuthService } from "../../application/services/auth.service.impl.js";
+import { AuthServiceType } from "../../application/services/auth.service.js";
 import { signInDataSchema, signUpDataSchema } from "../schemas/auth.schema.js";
-import { BusinessException } from "../../shared/exception.ts/business.exception.js"; 
+import { BusinessException } from "../../shared/exception.ts/business.exception.js";
 
 export const createAuthController = (
-  signIn: ReturnType<typeof createAuthService>["signIn"],
-  signUp: ReturnType<typeof createAuthService>["signUp"],
+  signIn: AuthServiceType["signIn"],
+  signUp: AuthServiceType["signUp"],
 ) => {
   const router = Router();
 
