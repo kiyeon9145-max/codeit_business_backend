@@ -6,25 +6,27 @@ import { createAuthController } from "./inbound/controllers/auth.controller.js";
 import { createMemoController } from "./inbound/controllers/memo.controller.js";
 import { createUserController } from "./inbound/controllers/user.controller.js";
 import { createAuthService } from "./application/services/auth.service.js";
+import { createUserService } from "./application/services/user.service.js";
 import { createUserRepo } from "./outbound/repos/user.repo.js";
 import { signJwt, jwtUtil } from "./shared/utils/jwt.util.js";
 import { bcryptUtil } from "./shared/utils/bcrypt.util.js";
-import { BusinessException } from "./shared/exception.ts/business.exception.js"; 
-import { TechnicalException } from "./shared/exception.ts/technical.exception.js"; 
+import { BusinessException } from "./shared/exception.ts/business.exception.js";
+import { TechnicalException } from "./shared/exception.ts/technical.exception.js";
 import { createAuthMiddleware } from "./inbound/middlewares/auth.middleware.js";
 
 
 const userRepo = createUserRepo();
-const { findUserByEmail, createUser, findUserById } = userRepo;
+const { findUserByEmail, createUser } = userRepo;
 const { signIn: signInService, signUp: signUpService } = createAuthService(
   findUserByEmail,
   createUser,
   signJwt,
   bcryptUtil,
 );
+const userService = createUserService(userRepo);
 const authMiddleware = createAuthMiddleware(jwtUtil.verifyJwt);
 const authController = createAuthController(signInService, signUpService);
-const userController = createUserController(findUserById, authMiddleware);
+const userController = createUserController(userService, authMiddleware);
 const memoController = createMemoController(authMiddleware);
 
 const app = express();

@@ -1,18 +1,16 @@
 import { Request, Response, NextFunction, Router } from "express";
-import { createAuthMiddleware } from "../middlewares/auth.middleware.js";
-import { email } from "zod";
 import { IUserService } from "../../application/contracts/user-service.contract.js";
-import { User } from "../../generated/prisma/client.js";
 
-export const createUserController = (findUserById: (id: number) => Promise<User | null>, authMiddleware: (req: Request, res: Response, next: NextFunction) => void, userService: IUserService) => {
+export const createUserController = (userService: IUserService, authMiddleware: (req: Request, res: Response, next: NextFunction) => void) => {
   const router = Router();
 
   router.get(
     "/me",
-    createAuthMiddleware,
-    async (req: Request, res: Response, next: NextFunction) => {
-      req.userId
-      res.json({ email: "hahaha" });
+    authMiddleware,
+    async (req: Request, res: Response) => {
+      // 인증된 사용자의 정보 조회
+      const user = await userService.getMe(req.userId!);
+      res.json(user);
     },
   );
 
