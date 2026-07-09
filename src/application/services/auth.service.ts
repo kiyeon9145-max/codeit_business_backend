@@ -1,7 +1,7 @@
 import { IUserRepo } from "../contracts/user-repo.contract.js";
-import { IJwtUtil } from "../../shared/contracts/jwt.contract.js"; 
+import { IJwtUtil } from "../../shared/contracts/jwt.contract.js";
 import { IHashUtil } from "../contracts/bcrypt.contract.js";
-import { BusinessException } from "../../shared/exception.ts/business.exception.js"; 
+import { BusinessException } from "../../shared/exception.ts/business.exception.js";
 
 export const createAuthService = (
   findUserByEmail: IUserRepo["findUserByEmail"],

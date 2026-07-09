@@ -1,9 +1,12 @@
 import "dotenv/config";
-import express from "express";
+import express, { Request, Response, NextFunction } from "express";
 import cors from "cors";
 import morgan from "morgan";
-import { errorMiddleware } from "./inbound/middlewares/errer.middleware.js"; 
+import { errorMiddleware, notFoundMiddleware } from "./inbound/middlewares/errer.middleware.js";
 import { bootstrap } from "./bootstrap.js";
+import rateLimit from "express-rate-limit";
+import helmet from "helmet";
+import { BusinessException } from "./shared/exception.ts/business.exception.js";
 
 const { authRouter, userRouter, memoRouter } = bootstrap();
 
@@ -12,9 +15,18 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 app.use(morgan("dev"));
+app.use(helmet());
+app.use(
+  rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 100,
+    message: "너무 많은 요청이 발생했습니다. 잠시 뒤에 다시 시도해주세요.",
+  }),
+);
 app.use("/api/auth", authRouter);
 app.use("/api/users", userRouter);
 app.use("/api/memos", memoRouter);
+app.use(notFoundMiddleware)
 app.use(errorMiddleware);
 
 app.listen(3000, () => {

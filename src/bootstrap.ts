@@ -22,10 +22,7 @@ export const bootstrap = () => {
 
   const authMiddleware = createAuthMiddleware(jwtUtil.verifyJwt);
 
-  const authRouter = createAuthController(
-    signInService,
-    signUpService,
-  );
+  const authRouter = createAuthController(signInService, signUpService);
   const userRouter = createUserController(userService, authMiddleware);
   const memoRouter = createMemoController(authMiddleware);
 

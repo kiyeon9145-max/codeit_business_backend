@@ -40,4 +40,4 @@ export const createAuthMiddleware = (verifyJwt: IJwtUtil["verifyJwt"]) => {
   return authMiddleware;
 };
 
-export type AuthMiddlewareType = ReturnType<typeof createAuthMiddleware>
+export type AuthMiddlewareType = ReturnType<typeof createAuthMiddleware>;

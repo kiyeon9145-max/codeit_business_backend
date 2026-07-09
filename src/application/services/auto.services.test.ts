@@ -1,8 +1,8 @@
 import { jest, describe, test, expect } from "@jest/globals";
 import { createAuthService } from "./auth.service.js";
 import type { IUserRepo } from "../contracts/user-repo.contract.js";
-import type { IJwtUtil } from "../../shared/contracts/jwt.contract.js"
-import type { IHashUtil } from "../contracts/bcrypt.contract.js"; 
+import type { IJwtUtil } from "../../shared/contracts/jwt.contract.js";
+import type { IHashUtil } from "../contracts/bcrypt.contract.js";
 
 describe("로그인", () => {
   test("이메일과 비밀번호가 일치하면 JWT 토큰을 반환한다", async () => {
