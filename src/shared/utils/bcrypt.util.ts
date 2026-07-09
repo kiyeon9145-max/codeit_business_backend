@@ -1,7 +1,7 @@
 import bcrypt from "bcrypt";
-import type { IBcryptContract } from "../../application/contracts/bcrypt.contract.js";
+import type { IHashUtil } from "../../application/contracts/bcrypt.contract.js";
 
-export const createBcryptUtil = (): IBcryptContract => {
+export const createBcryptUtil = (): IHashUtil => {
   const hash = async (params: { password: string; saltRounds: number }) => {
     return bcrypt.hash(params.password, params.saltRounds);
   };

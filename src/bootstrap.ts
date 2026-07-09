@@ -23,7 +23,7 @@ export const bootstrap = () => {
   const userService = createUserService(userRepo);
 
   const memoRepo = createMemoRepo();
-  const memoService = createMemoService(memoRepo);
+  const memoService = createMemoService(memoRepo, userRepo);
 
   const authMiddleware = createAuthMiddleware(jwtUtil.verifyJwt);
 

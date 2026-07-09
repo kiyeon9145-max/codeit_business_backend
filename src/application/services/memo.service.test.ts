@@ -1,6 +1,8 @@
 import { jest, describe, test, expect } from "@jest/globals";
 import { createMemoService } from "./memo.service.js";
 import type { IMemoRepo } from "../contracts/memo-repo.contract.js";
+import type { IUserRepo } from "../contracts/user-repo.contract.js";
+import { BusinessException } from "../../shared/exception.ts/business.exception.js";
 
 describe("MemoService", () => {
   describe("getAllMemos", () => {
@@ -41,7 +43,19 @@ describe("MemoService", () => {
           .mockResolvedValue(mockArticles[0]),
       };
 
-      const { getAllMemos } = createMemoService(fakeMemoRepo);
+      const fakeUserRepo: IUserRepo = {
+        findUserByEmail: jest
+          .fn<IUserRepo["findUserByEmail"]>()
+          .mockResolvedValue(null),
+        findUserById: jest
+          .fn<IUserRepo["findUserById"]>()
+          .mockResolvedValue(null),
+        createUser: jest
+          .fn<IUserRepo["createUser"]>()
+          .mockResolvedValue({} as never),
+      };
+
+      const { getAllMemos } = createMemoService(fakeMemoRepo, fakeUserRepo);
 
       // Act
       const result = await getAllMemos(1);
@@ -81,7 +95,24 @@ describe("MemoService", () => {
           .mockResolvedValue(newArticle),
       };
 
-      const { createMemo } = createMemoService(fakeMemoRepo);
+      const fakeUserRepo: IUserRepo = {
+        findUserByEmail: jest
+          .fn<IUserRepo["findUserByEmail"]>()
+          .mockResolvedValue(null),
+        findUserById: jest
+          .fn<IUserRepo["findUserById"]>()
+          .mockResolvedValue({
+            id: 1,
+            email: "user@example.com",
+            password: "hashed",
+            username: "testuser",
+          }),
+        createUser: jest
+          .fn<IUserRepo["createUser"]>()
+          .mockResolvedValue({} as never),
+      };
+
+      const { createMemo } = createMemoService(fakeMemoRepo, fakeUserRepo);
 
       // Act
       const result = await createMemo(1, {
@@ -96,6 +127,157 @@ describe("MemoService", () => {
         content: "새 메모 내용",
         authorId: 1,
       });
+    });
+
+    test("제목에 금칙어가 포함되면 비즈니스 예외를 던진다", async () => {
+      const fakeMemoRepo: IMemoRepo = {
+        findAll: jest
+          .fn<IMemoRepo["findAll"]>()
+          .mockResolvedValue([]),
+        findById: jest
+          .fn<IMemoRepo["findById"]>()
+          .mockResolvedValue(null),
+        create: jest
+          .fn<IMemoRepo["create"]>()
+          .mockResolvedValue({} as never),
+        update: jest
+          .fn<IMemoRepo["update"]>()
+          .mockResolvedValue({} as never),
+        delete: jest
+          .fn<IMemoRepo["delete"]>()
+          .mockResolvedValue({} as never),
+      };
+
+      const fakeUserRepo: IUserRepo = {
+        findUserByEmail: jest
+          .fn<IUserRepo["findUserByEmail"]>()
+          .mockResolvedValue(null),
+        findUserById: jest
+          .fn<IUserRepo["findUserById"]>()
+          .mockResolvedValue({
+            id: 1,
+            email: "user@example.com",
+            password: "hashed",
+            username: "testuser",
+          }),
+        createUser: jest
+          .fn<IUserRepo["createUser"]>()
+          .mockResolvedValue({} as never),
+      };
+
+      const { createMemo } = createMemoService(fakeMemoRepo, fakeUserRepo);
+
+      await expect(
+        createMemo(1, {
+          title: "금칙어가 들어간 제목",
+          content: "내용",
+        }),
+      ).rejects.toThrow("부적절한 단어가 포함되어 있습니다.");
+      await expect(
+        createMemo(1, {
+          title: "금칙어가 들어간 제목",
+          content: "내용",
+        }),
+      ).rejects.toThrow(BusinessException);
+    });
+
+    test("내용에 금칙어가 포함되면 비즈니스 예외를 던진다", async () => {
+      const fakeMemoRepo: IMemoRepo = {
+        findAll: jest
+          .fn<IMemoRepo["findAll"]>()
+          .mockResolvedValue([]),
+        findById: jest
+          .fn<IMemoRepo["findById"]>()
+          .mockResolvedValue(null),
+        create: jest
+          .fn<IMemoRepo["create"]>()
+          .mockResolvedValue({} as never),
+        update: jest
+          .fn<IMemoRepo["update"]>()
+          .mockResolvedValue({} as never),
+        delete: jest
+          .fn<IMemoRepo["delete"]>()
+          .mockResolvedValue({} as never),
+      };
+
+      const fakeUserRepo: IUserRepo = {
+        findUserByEmail: jest
+          .fn<IUserRepo["findUserByEmail"]>()
+          .mockResolvedValue(null),
+        findUserById: jest
+          .fn<IUserRepo["findUserById"]>()
+          .mockResolvedValue({
+            id: 1,
+            email: "user@example.com",
+            password: "hashed",
+            username: "testuser",
+          }),
+        createUser: jest
+          .fn<IUserRepo["createUser"]>()
+          .mockResolvedValue({} as never),
+      };
+
+      const { createMemo } = createMemoService(fakeMemoRepo, fakeUserRepo);
+
+      await expect(
+        createMemo(1, {
+          title: "제목",
+          content: "금칙어 포함된 내용",
+        }),
+      ).rejects.toThrow("부적절한 단어가 포함되어 있습니다.");
+      await expect(
+        createMemo(1, {
+          title: "제목",
+          content: "금칙어 포함된 내용",
+        }),
+      ).rejects.toThrow(BusinessException);
+    });
+
+    test("사용자가 존재하지 않으면 비즈니스 예외를 던진다", async () => {
+      const fakeMemoRepo: IMemoRepo = {
+        findAll: jest
+          .fn<IMemoRepo["findAll"]>()
+          .mockResolvedValue([]),
+        findById: jest
+          .fn<IMemoRepo["findById"]>()
+          .mockResolvedValue(null),
+        create: jest
+          .fn<IMemoRepo["create"]>()
+          .mockResolvedValue({} as never),
+        update: jest
+          .fn<IMemoRepo["update"]>()
+          .mockResolvedValue({} as never),
+        delete: jest
+          .fn<IMemoRepo["delete"]>()
+          .mockResolvedValue({} as never),
+      };
+
+      const fakeUserRepo: IUserRepo = {
+        findUserByEmail: jest
+          .fn<IUserRepo["findUserByEmail"]>()
+          .mockResolvedValue(null),
+        findUserById: jest
+          .fn<IUserRepo["findUserById"]>()
+          .mockResolvedValue(null),
+        createUser: jest
+          .fn<IUserRepo["createUser"]>()
+          .mockResolvedValue({} as never),
+      };
+
+      const { createMemo } = createMemoService(fakeMemoRepo, fakeUserRepo);
+
+      await expect(
+        createMemo(999, {
+          title: "제목",
+          content: "내용",
+        }),
+      ).rejects.toThrow("존재하지 않는 유저입니다.");
+      await expect(
+        createMemo(999, {
+          title: "제목",
+          content: "내용",
+        }),
+      ).rejects.toThrow(BusinessException);
     });
   });
 });
