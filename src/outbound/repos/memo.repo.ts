@@ -1,11 +1,11 @@
 import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "../generated/prisma/client.js";
-import type { MemoRepo } from "../services/contracts/memo-repo.contract.js";
+import { PrismaClient } from "../../generated/prisma/client.js";
+import type { IMemoRepo } from "../../application/contracts/memo-repo.contract.js";
 
 const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
 export const prismaClient = new PrismaClient({ adapter });
 
-export const createMemoRepo = (): MemoRepo => {
+export const createMemoRepo = (): IMemoRepo => {
   const findAll = async () => {
     return prismaClient.article.findMany({
       orderBy: { createdAt: "desc" },

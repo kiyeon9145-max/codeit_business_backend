@@ -1,7 +1,7 @@
 import { jest, describe, test, expect } from "@jest/globals";
 import { createMemoService } from "./memo.service.js";
-import type { MemoRepo } from "./contracts/memo-repo.contract.js";
-import type { Article } from "../generated/prisma/client.js";
+import type { IMemoRepo } from "../contracts/memo-repo.contract.js";
+import type { Article } from "../../generated/prisma/client.js";
 
 describe("메모 서비스 테스트", () => {
   describe("getAllMemos", () => {
@@ -23,14 +23,14 @@ describe("메모 서비스 테스트", () => {
         },
       ];
 
-      const fakeMemoRepo: MemoRepo = {
+      const fakeMemoRepo: IMemoRepo = {
         findAll: jest
-          .fn<MemoRepo["findAll"]>()
+          .fn<IMemoRepo["findAll"]>()
           .mockResolvedValue(fakeMemos),
-        findById: jest.fn<MemoRepo["findById"]>(),
-        create: jest.fn<MemoRepo["create"]>(),
-        update: jest.fn<MemoRepo["update"]>(),
-        delete: jest.fn<MemoRepo["delete"]>(),
+        findById: jest.fn<IMemoRepo["findById"]>(),
+        create: jest.fn<IMemoRepo["create"]>(),
+        update: jest.fn<IMemoRepo["update"]>(),
+        delete: jest.fn<IMemoRepo["delete"]>(),
       };
 
       const memoService = createMemoService(fakeMemoRepo);
@@ -51,14 +51,14 @@ describe("메모 서비스 테스트", () => {
         createdAt: new Date(),
       };
 
-      const fakeMemoRepo: MemoRepo = {
-        findAll: jest.fn<MemoRepo["findAll"]>(),
+      const fakeMemoRepo: IMemoRepo = {
+        findAll: jest.fn<IMemoRepo["findAll"]>(),
         findById: jest
-          .fn<MemoRepo["findById"]>()
+          .fn<IMemoRepo["findById"]>()
           .mockResolvedValue(fakeMemo),
-        create: jest.fn<MemoRepo["create"]>(),
-        update: jest.fn<MemoRepo["update"]>(),
-        delete: jest.fn<MemoRepo["delete"]>(),
+        create: jest.fn<IMemoRepo["create"]>(),
+        update: jest.fn<IMemoRepo["update"]>(),
+        delete: jest.fn<IMemoRepo["delete"]>(),
       };
 
       const memoService = createMemoService(fakeMemoRepo);
@@ -69,14 +69,14 @@ describe("메모 서비스 테스트", () => {
     });
 
     test("메모가 없으면 에러를 던진다", async () => {
-      const fakeMemoRepo: MemoRepo = {
-        findAll: jest.fn<MemoRepo["findAll"]>(),
+      const fakeMemoRepo: IMemoRepo = {
+        findAll: jest.fn<IMemoRepo["findAll"]>(),
         findById: jest
-          .fn<MemoRepo["findById"]>()
+          .fn<IMemoRepo["findById"]>()
           .mockResolvedValue(null),
-        create: jest.fn<MemoRepo["create"]>(),
-        update: jest.fn<MemoRepo["update"]>(),
-        delete: jest.fn<MemoRepo["delete"]>(),
+        create: jest.fn<IMemoRepo["create"]>(),
+        update: jest.fn<IMemoRepo["update"]>(),
+        delete: jest.fn<IMemoRepo["delete"]>(),
       };
 
       const memoService = createMemoService(fakeMemoRepo);
@@ -87,14 +87,14 @@ describe("메모 서비스 테스트", () => {
     });
 
     test("repo.findById()가 실패하면 예외를 전파한다", async () => {
-      const fakeMemoRepo: MemoRepo = {
-        findAll: jest.fn<MemoRepo["findAll"]>(),
+      const fakeMemoRepo: IMemoRepo = {
+        findAll: jest.fn<IMemoRepo["findAll"]>(),
         findById: jest
-          .fn<MemoRepo["findById"]>()
+          .fn<IMemoRepo["findById"]>()
           .mockRejectedValue(new Error("DB 오류")),
-        create: jest.fn<MemoRepo["create"]>(),
-        update: jest.fn<MemoRepo["update"]>(),
-        delete: jest.fn<MemoRepo["delete"]>(),
+        create: jest.fn<IMemoRepo["create"]>(),
+        update: jest.fn<IMemoRepo["update"]>(),
+        delete: jest.fn<IMemoRepo["delete"]>(),
       };
 
       const memoService = createMemoService(fakeMemoRepo);
@@ -113,14 +113,14 @@ describe("메모 서비스 테스트", () => {
         createdAt: new Date(),
       };
 
-      const fakeMemoRepo: MemoRepo = {
-        findAll: jest.fn<MemoRepo["findAll"]>(),
-        findById: jest.fn<MemoRepo["findById"]>(),
+      const fakeMemoRepo: IMemoRepo = {
+        findAll: jest.fn<IMemoRepo["findAll"]>(),
+        findById: jest.fn<IMemoRepo["findById"]>(),
         create: jest
-          .fn<MemoRepo["create"]>()
+          .fn<IMemoRepo["create"]>()
           .mockResolvedValue(newMemo),
-        update: jest.fn<MemoRepo["update"]>(),
-        delete: jest.fn<MemoRepo["delete"]>(),
+        update: jest.fn<IMemoRepo["update"]>(),
+        delete: jest.fn<IMemoRepo["delete"]>(),
       };
 
       const memoService = createMemoService(fakeMemoRepo);
@@ -139,12 +139,12 @@ describe("메모 서비스 테스트", () => {
     });
 
     test("제목이 없으면 에러를 던진다", async () => {
-      const fakeMemoRepo: MemoRepo = {
-        findAll: jest.fn<MemoRepo["findAll"]>(),
-        findById: jest.fn<MemoRepo["findById"]>(),
-        create: jest.fn<MemoRepo["create"]>(),
-        update: jest.fn<MemoRepo["update"]>(),
-        delete: jest.fn<MemoRepo["delete"]>(),
+      const fakeMemoRepo: IMemoRepo = {
+        findAll: jest.fn<IMemoRepo["findAll"]>(),
+        findById: jest.fn<IMemoRepo["findById"]>(),
+        create: jest.fn<IMemoRepo["create"]>(),
+        update: jest.fn<IMemoRepo["update"]>(),
+        delete: jest.fn<IMemoRepo["delete"]>(),
       };
 
       const memoService = createMemoService(fakeMemoRepo);
@@ -159,12 +159,12 @@ describe("메모 서비스 테스트", () => {
     });
 
     test("내용이 없으면 에러를 던진다", async () => {
-      const fakeMemoRepo: MemoRepo = {
-        findAll: jest.fn<MemoRepo["findAll"]>(),
-        findById: jest.fn<MemoRepo["findById"]>(),
-        create: jest.fn<MemoRepo["create"]>(),
-        update: jest.fn<MemoRepo["update"]>(),
-        delete: jest.fn<MemoRepo["delete"]>(),
+      const fakeMemoRepo: IMemoRepo = {
+        findAll: jest.fn<IMemoRepo["findAll"]>(),
+        findById: jest.fn<IMemoRepo["findById"]>(),
+        create: jest.fn<IMemoRepo["create"]>(),
+        update: jest.fn<IMemoRepo["update"]>(),
+        delete: jest.fn<IMemoRepo["delete"]>(),
       };
 
       const memoService = createMemoService(fakeMemoRepo);
@@ -179,12 +179,12 @@ describe("메모 서비스 테스트", () => {
     });
 
     test("제목이 공백만 있으면 에러를 던진다", async () => {
-      const fakeMemoRepo: MemoRepo = {
-        findAll: jest.fn<MemoRepo["findAll"]>(),
-        findById: jest.fn<MemoRepo["findById"]>(),
-        create: jest.fn<MemoRepo["create"]>(),
-        update: jest.fn<MemoRepo["update"]>(),
-        delete: jest.fn<MemoRepo["delete"]>(),
+      const fakeMemoRepo: IMemoRepo = {
+        findAll: jest.fn<IMemoRepo["findAll"]>(),
+        findById: jest.fn<IMemoRepo["findById"]>(),
+        create: jest.fn<IMemoRepo["create"]>(),
+        update: jest.fn<IMemoRepo["update"]>(),
+        delete: jest.fn<IMemoRepo["delete"]>(),
       };
 
       const memoService = createMemoService(fakeMemoRepo);
@@ -199,12 +199,12 @@ describe("메모 서비스 테스트", () => {
     });
 
     test("내용이 공백만 있으면 에러를 던진다", async () => {
-      const fakeMemoRepo: MemoRepo = {
-        findAll: jest.fn<MemoRepo["findAll"]>(),
-        findById: jest.fn<MemoRepo["findById"]>(),
-        create: jest.fn<MemoRepo["create"]>(),
-        update: jest.fn<MemoRepo["update"]>(),
-        delete: jest.fn<MemoRepo["delete"]>(),
+      const fakeMemoRepo: IMemoRepo = {
+        findAll: jest.fn<IMemoRepo["findAll"]>(),
+        findById: jest.fn<IMemoRepo["findById"]>(),
+        create: jest.fn<IMemoRepo["create"]>(),
+        update: jest.fn<IMemoRepo["update"]>(),
+        delete: jest.fn<IMemoRepo["delete"]>(),
       };
 
       const memoService = createMemoService(fakeMemoRepo);
@@ -219,14 +219,14 @@ describe("메모 서비스 테스트", () => {
     });
 
     test("repo.create()가 실패하면 예외를 전파한다", async () => {
-      const fakeMemoRepo: MemoRepo = {
-        findAll: jest.fn<MemoRepo["findAll"]>(),
-        findById: jest.fn<MemoRepo["findById"]>(),
+      const fakeMemoRepo: IMemoRepo = {
+        findAll: jest.fn<IMemoRepo["findAll"]>(),
+        findById: jest.fn<IMemoRepo["findById"]>(),
         create: jest
-          .fn<MemoRepo["create"]>()
+          .fn<IMemoRepo["create"]>()
           .mockRejectedValue(new Error("DB 오류")),
-        update: jest.fn<MemoRepo["update"]>(),
-        delete: jest.fn<MemoRepo["delete"]>(),
+        update: jest.fn<IMemoRepo["update"]>(),
+        delete: jest.fn<IMemoRepo["delete"]>(),
       };
 
       const memoService = createMemoService(fakeMemoRepo);
@@ -256,16 +256,16 @@ describe("메모 서비스 테스트", () => {
         title: "수정된 메모",
       };
 
-      const fakeMemoRepo: MemoRepo = {
-        findAll: jest.fn<MemoRepo["findAll"]>(),
+      const fakeMemoRepo: IMemoRepo = {
+        findAll: jest.fn<IMemoRepo["findAll"]>(),
         findById: jest
-          .fn<MemoRepo["findById"]>()
+          .fn<IMemoRepo["findById"]>()
           .mockResolvedValue(existingMemo),
-        create: jest.fn<MemoRepo["create"]>(),
+        create: jest.fn<IMemoRepo["create"]>(),
         update: jest
-          .fn<MemoRepo["update"]>()
+          .fn<IMemoRepo["update"]>()
           .mockResolvedValue(updatedMemo),
-        delete: jest.fn<MemoRepo["delete"]>(),
+        delete: jest.fn<IMemoRepo["delete"]>(),
       };
 
       const memoService = createMemoService(fakeMemoRepo);
@@ -280,14 +280,14 @@ describe("메모 서비스 테스트", () => {
     });
 
     test("메모가 없으면 에러를 던진다", async () => {
-      const fakeMemoRepo: MemoRepo = {
-        findAll: jest.fn<MemoRepo["findAll"]>(),
+      const fakeMemoRepo: IMemoRepo = {
+        findAll: jest.fn<IMemoRepo["findAll"]>(),
         findById: jest
-          .fn<MemoRepo["findById"]>()
+          .fn<IMemoRepo["findById"]>()
           .mockResolvedValue(null),
-        create: jest.fn<MemoRepo["create"]>(),
-        update: jest.fn<MemoRepo["update"]>(),
-        delete: jest.fn<MemoRepo["delete"]>(),
+        create: jest.fn<IMemoRepo["create"]>(),
+        update: jest.fn<IMemoRepo["update"]>(),
+        delete: jest.fn<IMemoRepo["delete"]>(),
       };
 
       const memoService = createMemoService(fakeMemoRepo);
@@ -298,10 +298,10 @@ describe("메모 서비스 테스트", () => {
     });
 
     test("title과 content가 모두 undefined이면 에러를 던진다", async () => {
-      const fakeMemoRepo: MemoRepo = {
-        findAll: jest.fn<MemoRepo["findAll"]>(),
+      const fakeMemoRepo: IMemoRepo = {
+        findAll: jest.fn<IMemoRepo["findAll"]>(),
         findById: jest
-          .fn<MemoRepo["findById"]>()
+          .fn<IMemoRepo["findById"]>()
           .mockResolvedValue({
             id: 1,
             title: "메모",
@@ -309,9 +309,9 @@ describe("메모 서비스 테스트", () => {
             authorId: 1,
             createdAt: new Date(),
           }),
-        create: jest.fn<MemoRepo["create"]>(),
-        update: jest.fn<MemoRepo["update"]>(),
-        delete: jest.fn<MemoRepo["delete"]>(),
+        create: jest.fn<IMemoRepo["create"]>(),
+        update: jest.fn<IMemoRepo["update"]>(),
+        delete: jest.fn<IMemoRepo["delete"]>(),
       };
 
       const memoService = createMemoService(fakeMemoRepo);
@@ -322,10 +322,10 @@ describe("메모 서비스 테스트", () => {
     });
 
     test("title이 공백만 있으면 에러를 던진다", async () => {
-      const fakeMemoRepo: MemoRepo = {
-        findAll: jest.fn<MemoRepo["findAll"]>(),
+      const fakeMemoRepo: IMemoRepo = {
+        findAll: jest.fn<IMemoRepo["findAll"]>(),
         findById: jest
-          .fn<MemoRepo["findById"]>()
+          .fn<IMemoRepo["findById"]>()
           .mockResolvedValue({
             id: 1,
             title: "메모",
@@ -333,9 +333,9 @@ describe("메모 서비스 테스트", () => {
             authorId: 1,
             createdAt: new Date(),
           }),
-        create: jest.fn<MemoRepo["create"]>(),
-        update: jest.fn<MemoRepo["update"]>(),
-        delete: jest.fn<MemoRepo["delete"]>(),
+        create: jest.fn<IMemoRepo["create"]>(),
+        update: jest.fn<IMemoRepo["update"]>(),
+        delete: jest.fn<IMemoRepo["delete"]>(),
       };
 
       const memoService = createMemoService(fakeMemoRepo);
@@ -346,10 +346,10 @@ describe("메모 서비스 테스트", () => {
     });
 
     test("content가 공백만 있으면 에러를 던진다", async () => {
-      const fakeMemoRepo: MemoRepo = {
-        findAll: jest.fn<MemoRepo["findAll"]>(),
+      const fakeMemoRepo: IMemoRepo = {
+        findAll: jest.fn<IMemoRepo["findAll"]>(),
         findById: jest
-          .fn<MemoRepo["findById"]>()
+          .fn<IMemoRepo["findById"]>()
           .mockResolvedValue({
             id: 1,
             title: "메모",
@@ -357,9 +357,9 @@ describe("메모 서비스 테스트", () => {
             authorId: 1,
             createdAt: new Date(),
           }),
-        create: jest.fn<MemoRepo["create"]>(),
-        update: jest.fn<MemoRepo["update"]>(),
-        delete: jest.fn<MemoRepo["delete"]>(),
+        create: jest.fn<IMemoRepo["create"]>(),
+        update: jest.fn<IMemoRepo["update"]>(),
+        delete: jest.fn<IMemoRepo["delete"]>(),
       };
 
       const memoService = createMemoService(fakeMemoRepo);
@@ -370,10 +370,10 @@ describe("메모 서비스 테스트", () => {
     });
 
     test("title과 content 모두 undefined이면 에러를 던진다", async () => {
-      const fakeMemoRepo: MemoRepo = {
-        findAll: jest.fn<MemoRepo["findAll"]>(),
+      const fakeMemoRepo: IMemoRepo = {
+        findAll: jest.fn<IMemoRepo["findAll"]>(),
         findById: jest
-          .fn<MemoRepo["findById"]>()
+          .fn<IMemoRepo["findById"]>()
           .mockResolvedValue({
             id: 1,
             title: "메모",
@@ -381,9 +381,9 @@ describe("메모 서비스 테스트", () => {
             authorId: 1,
             createdAt: new Date(),
           }),
-        create: jest.fn<MemoRepo["create"]>(),
-        update: jest.fn<MemoRepo["update"]>(),
-        delete: jest.fn<MemoRepo["delete"]>(),
+        create: jest.fn<IMemoRepo["create"]>(),
+        update: jest.fn<IMemoRepo["update"]>(),
+        delete: jest.fn<IMemoRepo["delete"]>(),
       };
 
       const memoService = createMemoService(fakeMemoRepo);
@@ -407,16 +407,16 @@ describe("메모 서비스 테스트", () => {
         content: "새로운 내용",
       };
 
-      const fakeMemoRepo: MemoRepo = {
-        findAll: jest.fn<MemoRepo["findAll"]>(),
+      const fakeMemoRepo: IMemoRepo = {
+        findAll: jest.fn<IMemoRepo["findAll"]>(),
         findById: jest
-          .fn<MemoRepo["findById"]>()
+          .fn<IMemoRepo["findById"]>()
           .mockResolvedValue(existingMemo),
-        create: jest.fn<MemoRepo["create"]>(),
+        create: jest.fn<IMemoRepo["create"]>(),
         update: jest
-          .fn<MemoRepo["update"]>()
+          .fn<IMemoRepo["update"]>()
           .mockResolvedValue(updatedMemo),
-        delete: jest.fn<MemoRepo["delete"]>(),
+        delete: jest.fn<IMemoRepo["delete"]>(),
       };
 
       const memoService = createMemoService(fakeMemoRepo);
@@ -445,16 +445,16 @@ describe("메모 서비스 테스트", () => {
         content: "새 내용",
       };
 
-      const fakeMemoRepo: MemoRepo = {
-        findAll: jest.fn<MemoRepo["findAll"]>(),
+      const fakeMemoRepo: IMemoRepo = {
+        findAll: jest.fn<IMemoRepo["findAll"]>(),
         findById: jest
-          .fn<MemoRepo["findById"]>()
+          .fn<IMemoRepo["findById"]>()
           .mockResolvedValue(existingMemo),
-        create: jest.fn<MemoRepo["create"]>(),
+        create: jest.fn<IMemoRepo["create"]>(),
         update: jest
-          .fn<MemoRepo["update"]>()
+          .fn<IMemoRepo["update"]>()
           .mockResolvedValue(updatedMemo),
-        delete: jest.fn<MemoRepo["delete"]>(),
+        delete: jest.fn<IMemoRepo["delete"]>(),
       };
 
       const memoService = createMemoService(fakeMemoRepo);
@@ -471,10 +471,10 @@ describe("메모 서비스 테스트", () => {
     });
 
     test("repo.update()가 실패하면 예외를 전파한다", async () => {
-      const fakeMemoRepo: MemoRepo = {
-        findAll: jest.fn<MemoRepo["findAll"]>(),
+      const fakeMemoRepo: IMemoRepo = {
+        findAll: jest.fn<IMemoRepo["findAll"]>(),
         findById: jest
-          .fn<MemoRepo["findById"]>()
+          .fn<IMemoRepo["findById"]>()
           .mockResolvedValue({
             id: 1,
             title: "메모",
@@ -482,11 +482,11 @@ describe("메모 서비스 테스트", () => {
             authorId: 1,
             createdAt: new Date(),
           }),
-        create: jest.fn<MemoRepo["create"]>(),
+        create: jest.fn<IMemoRepo["create"]>(),
         update: jest
-          .fn<MemoRepo["update"]>()
+          .fn<IMemoRepo["update"]>()
           .mockRejectedValue(new Error("DB 오류")),
-        delete: jest.fn<MemoRepo["delete"]>(),
+        delete: jest.fn<IMemoRepo["delete"]>(),
       };
 
       const memoService = createMemoService(fakeMemoRepo);
@@ -507,15 +507,15 @@ describe("메모 서비스 테스트", () => {
         createdAt: new Date(),
       };
 
-      const fakeMemoRepo: MemoRepo = {
-        findAll: jest.fn<MemoRepo["findAll"]>(),
+      const fakeMemoRepo: IMemoRepo = {
+        findAll: jest.fn<IMemoRepo["findAll"]>(),
         findById: jest
-          .fn<MemoRepo["findById"]>()
+          .fn<IMemoRepo["findById"]>()
           .mockResolvedValue(deletedMemo),
-        create: jest.fn<MemoRepo["create"]>(),
-        update: jest.fn<MemoRepo["update"]>(),
+        create: jest.fn<IMemoRepo["create"]>(),
+        update: jest.fn<IMemoRepo["update"]>(),
         delete: jest
-          .fn<MemoRepo["delete"]>()
+          .fn<IMemoRepo["delete"]>()
           .mockResolvedValue(deletedMemo),
       };
 
@@ -527,14 +527,14 @@ describe("메모 서비스 테스트", () => {
     });
 
     test("메모가 없으면 에러를 던진다", async () => {
-      const fakeMemoRepo: MemoRepo = {
-        findAll: jest.fn<MemoRepo["findAll"]>(),
+      const fakeMemoRepo: IMemoRepo = {
+        findAll: jest.fn<IMemoRepo["findAll"]>(),
         findById: jest
-          .fn<MemoRepo["findById"]>()
+          .fn<IMemoRepo["findById"]>()
           .mockResolvedValue(null),
-        create: jest.fn<MemoRepo["create"]>(),
-        update: jest.fn<MemoRepo["update"]>(),
-        delete: jest.fn<MemoRepo["delete"]>(),
+        create: jest.fn<IMemoRepo["create"]>(),
+        update: jest.fn<IMemoRepo["update"]>(),
+        delete: jest.fn<IMemoRepo["delete"]>(),
       };
 
       const memoService = createMemoService(fakeMemoRepo);
@@ -545,10 +545,10 @@ describe("메모 서비스 테스트", () => {
     });
 
     test("repo.delete()가 실패하면 예외를 전파한다", async () => {
-      const fakeMemoRepo: MemoRepo = {
-        findAll: jest.fn<MemoRepo["findAll"]>(),
+      const fakeMemoRepo: IMemoRepo = {
+        findAll: jest.fn<IMemoRepo["findAll"]>(),
         findById: jest
-          .fn<MemoRepo["findById"]>()
+          .fn<IMemoRepo["findById"]>()
           .mockResolvedValue({
             id: 1,
             title: "메모",
@@ -556,10 +556,10 @@ describe("메모 서비스 테스트", () => {
             authorId: 1,
             createdAt: new Date(),
           }),
-        create: jest.fn<MemoRepo["create"]>(),
-        update: jest.fn<MemoRepo["update"]>(),
+        create: jest.fn<IMemoRepo["create"]>(),
+        update: jest.fn<IMemoRepo["update"]>(),
         delete: jest
-          .fn<MemoRepo["delete"]>()
+          .fn<IMemoRepo["delete"]>()
           .mockRejectedValue(new Error("DB 오류")),
       };
 
@@ -571,14 +571,14 @@ describe("메모 서비스 테스트", () => {
 
   describe("getAllMemos - 추가 엣지 케이스", () => {
     test("메모가 없으면 빈 배열을 반환한다", async () => {
-      const fakeMemoRepo: MemoRepo = {
+      const fakeMemoRepo: IMemoRepo = {
         findAll: jest
-          .fn<MemoRepo["findAll"]>()
+          .fn<IMemoRepo["findAll"]>()
           .mockResolvedValue([]),
-        findById: jest.fn<MemoRepo["findById"]>(),
-        create: jest.fn<MemoRepo["create"]>(),
-        update: jest.fn<MemoRepo["update"]>(),
-        delete: jest.fn<MemoRepo["delete"]>(),
+        findById: jest.fn<IMemoRepo["findById"]>(),
+        create: jest.fn<IMemoRepo["create"]>(),
+        update: jest.fn<IMemoRepo["update"]>(),
+        delete: jest.fn<IMemoRepo["delete"]>(),
       };
 
       const memoService = createMemoService(fakeMemoRepo);
@@ -589,14 +589,14 @@ describe("메모 서비스 테스트", () => {
     });
 
     test("repo.findAll()이 실패하면 예외를 전파한다", async () => {
-      const fakeMemoRepo: MemoRepo = {
+      const fakeMemoRepo: IMemoRepo = {
         findAll: jest
-          .fn<MemoRepo["findAll"]>()
+          .fn<IMemoRepo["findAll"]>()
           .mockRejectedValue(new Error("DB 오류")),
-        findById: jest.fn<MemoRepo["findById"]>(),
-        create: jest.fn<MemoRepo["create"]>(),
-        update: jest.fn<MemoRepo["update"]>(),
-        delete: jest.fn<MemoRepo["delete"]>(),
+        findById: jest.fn<IMemoRepo["findById"]>(),
+        create: jest.fn<IMemoRepo["create"]>(),
+        update: jest.fn<IMemoRepo["update"]>(),
+        delete: jest.fn<IMemoRepo["delete"]>(),
       };
 
       const memoService = createMemoService(fakeMemoRepo);

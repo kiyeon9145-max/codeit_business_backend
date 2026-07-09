@@ -7,7 +7,7 @@
 - Vertex AI 등 클라우드 기반 요금제: 기업
 
 2. 세팅
-   esc: 대화 취소
+   esc: 명령 취소
    esc 2번 누르면: 대화 히스토리를 보고 위로 올라가서 거기에서 다시 대화를 시작할 수 잇습니다.
    claude --continue: 진행중이던 대화 다시 이어서 하기
    /resume: 예전 대화 다시 선택하기
@@ -16,6 +16,13 @@
 
 3. 중요한 기능
    /init: CLAUDE.md 파일을 생성한다
+   -context: 현재 컨텍스트가 얼마나 쌓였는지 알려줍니다.
    /compact: 지금까지 나눈 대화 요약 정리 후 문서로 남긴다
    /clear: 컨텍스트 클리어
    /rewind: 대화 복구
+
+4. 기타
+- permission
+- rule
+- hook
+- subagent

@@ -1,11 +1,11 @@
-import { User } from "../../generated/prisma/client.js";
+import type { User } from "../../generated/prisma/client.js";
 
-export interface UserRepo {
+export interface IUserRepo {
   findUserByEmail: (email: string) => Promise<User | null>;
   findUserById: (id: number) => Promise<User | null>;
-  createUser: (data: {
+  createUser: (params: {
     email: string;
-    hashedPassword: string;
+    password: string;
     username: string;
   }) => Promise<User>;
 }

@@ -1,6 +1,6 @@
-import type { Article } from "../../generated/prisma/client.js";
+import type { Article } from "../../generated/prisma/client.js"; 
 
-export interface MemoRepo {
+export interface IMemoRepo {
   findAll: () => Promise<Article[]>;
   findById: (id: number) => Promise<Article | null>;
   create: (data: { title: string; content: string; authorId: number }) => Promise<Article>;

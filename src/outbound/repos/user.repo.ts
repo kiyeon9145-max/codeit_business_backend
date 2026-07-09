@@ -1,15 +1,16 @@
 import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "../generated/prisma/client.js";
-import { UserRepo } from "../services/contracts/user-repo.contract.js";
+import { PrismaClient } from "../../generated/prisma/client.js";
+import type { IUserRepo } from "../../application/contracts/user-repo.contract.js";
 
 const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
 export const prismaClient = new PrismaClient({ adapter });
 
-export const createUserRepo = (): UserRepo => {
+export const createUserRepo = (): IUserRepo => {
   const findUserByEmail = async (email: string) => {
     const foundUser = await prismaClient.user.findUnique({
       where: { email: email },
     });
+
     return foundUser;
   };
 
@@ -17,19 +18,20 @@ export const createUserRepo = (): UserRepo => {
     const foundUser = await prismaClient.user.findUnique({
       where: { id },
     });
+
     return foundUser;
   };
 
-  const createUser = async (data: {
+  const createUser = async (params: {
     email: string;
-    hashedPassword: string;
+    password: string;
     username: string;
   }) => {
     const newUser = await prismaClient.user.create({
       data: {
-        email: data.email,
-        password: data.hashedPassword,
-        username: data.username,
+        email: params.email,
+        password: params.password,
+        username: params.username,
       },
     });
     return newUser;

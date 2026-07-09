@@ -1,8 +1,8 @@
-import { BusinessException } from "../shared/business.exception.js";
-import type { MemoRepo } from "./contracts/memo-repo.contract.js";
-import type { MemoService } from "./contracts/memo-service.contract.js";
+import { BusinessException } from "../../shared/exception.ts/business.exception.js";
+import type { IMemoRepo } from "../contracts/memo-repo.contract.js";
+import type { IMemoService } from "../contracts/memo-service.contract.js";
 
-export const createMemoService = (memoRepo: MemoRepo): MemoService => {
+export const createMemoService = (memoRepo: IMemoRepo): IMemoService => {
   const getAllMemos = async () => {
     return memoRepo.findAll();
   };

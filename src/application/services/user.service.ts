@@ -1,8 +1,8 @@
-import { BusinessException } from "../shared/business.exception.js";
-import type { UserRepo } from "./contracts/user-repo.contract.js";
-import type { UserService } from "./contracts/user-service.contract.js";
+import { BusinessException } from "../../shared/exception.ts/business.exception.js";
+import type { IUserRepo } from "../contracts/user-repo.contract.js";
+import type { IUserService } from "../contracts/user-service.contract.js"; 
 
-export const createUserService = (userRepo: UserRepo): UserService => {
+export const createUserService = (userRepo: IUserRepo): IUserService => {
   const getUserById = async (id: number) => {
     const user = await userRepo.findUserById(id);
     if (!user) {

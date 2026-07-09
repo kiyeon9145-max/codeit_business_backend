@@ -1,7 +1,7 @@
 import { jest, describe, test, expect } from "@jest/globals";
 import { createUserService } from "./user.service.js";
-import type { UserRepo } from "./contracts/user-repo.contract.js";
-import type { User } from "../generated/prisma/client.js";
+import type { IUserRepo } from "../contracts/user-repo.contract.js";
+import type { User } from "../../generated/prisma/client.js";
 
 describe("사용자 서비스 테스트", () => {
   describe("getUserById", () => {
@@ -13,12 +13,12 @@ describe("사용자 서비스 테스트", () => {
         username: "testuser",
       };
 
-      const fakeUserRepo: UserRepo = {
-        findUserByEmail: jest.fn<UserRepo["findUserByEmail"]>(),
+      const fakeUserRepo: IUserRepo = {
+        findUserByEmail: jest.fn<IUserRepo["findUserByEmail"]>(),
         findUserById: jest
-          .fn<UserRepo["findUserById"]>()
+          .fn<IUserRepo["findUserById"]>()
           .mockResolvedValue(fakeUser),
-        createUser: jest.fn<UserRepo["createUser"]>(),
+        createUser: jest.fn<IUserRepo["createUser"]>(),
       };
 
       const userService = createUserService(fakeUserRepo);
@@ -29,12 +29,12 @@ describe("사용자 서비스 테스트", () => {
     });
 
     test("사용자가 없으면 에러를 던진다", async () => {
-      const fakeUserRepo: UserRepo = {
-        findUserByEmail: jest.fn<UserRepo["findUserByEmail"]>(),
+      const fakeUserRepo: IUserRepo = {
+        findUserByEmail: jest.fn<IUserRepo["findUserByEmail"]>(),
         findUserById: jest
-          .fn<UserRepo["findUserById"]>()
+          .fn<IUserRepo["findUserById"]>()
           .mockResolvedValue(null),
-        createUser: jest.fn<UserRepo["createUser"]>(),
+        createUser: jest.fn<IUserRepo["createUser"]>(),
       };
 
       const userService = createUserService(fakeUserRepo);
@@ -54,12 +54,12 @@ describe("사용자 서비스 테스트", () => {
         username: "testuser",
       };
 
-      const fakeUserRepo: UserRepo = {
+      const fakeUserRepo: IUserRepo = {
         findUserByEmail: jest
-          .fn<UserRepo["findUserByEmail"]>()
+          .fn<IUserRepo["findUserByEmail"]>()
           .mockResolvedValue(fakeUser),
-        findUserById: jest.fn<UserRepo["findUserById"]>(),
-        createUser: jest.fn<UserRepo["createUser"]>(),
+        findUserById: jest.fn<IUserRepo["findUserById"]>(),
+        createUser: jest.fn<IUserRepo["createUser"]>(),
       };
 
       const userService = createUserService(fakeUserRepo);
@@ -72,12 +72,12 @@ describe("사용자 서비스 테스트", () => {
     });
 
     test("사용자가 없으면 에러를 던진다", async () => {
-      const fakeUserRepo: UserRepo = {
+      const fakeUserRepo: IUserRepo = {
         findUserByEmail: jest
-          .fn<UserRepo["findUserByEmail"]>()
+          .fn<IUserRepo["findUserByEmail"]>()
           .mockResolvedValue(null),
-        findUserById: jest.fn<UserRepo["findUserById"]>(),
-        createUser: jest.fn<UserRepo["createUser"]>(),
+        findUserById: jest.fn<IUserRepo["findUserById"]>(),
+        createUser: jest.fn<IUserRepo["createUser"]>(),
       };
 
       const userService = createUserService(fakeUserRepo);
@@ -88,10 +88,10 @@ describe("사용자 서비스 테스트", () => {
     });
 
     test("이메일이 없으면 에러를 던진다", async () => {
-      const fakeUserRepo: UserRepo = {
-        findUserByEmail: jest.fn<UserRepo["findUserByEmail"]>(),
-        findUserById: jest.fn<UserRepo["findUserById"]>(),
-        createUser: jest.fn<UserRepo["createUser"]>(),
+      const fakeUserRepo: IUserRepo = {
+        findUserByEmail: jest.fn<IUserRepo["findUserByEmail"]>(),
+        findUserById: jest.fn<IUserRepo["findUserById"]>(),
+        createUser: jest.fn<IUserRepo["createUser"]>(),
       };
 
       const userService = createUserService(fakeUserRepo);
@@ -102,10 +102,10 @@ describe("사용자 서비스 테스트", () => {
     });
 
     test("이메일이 공백만 있으면 에러를 던진다", async () => {
-      const fakeUserRepo: UserRepo = {
-        findUserByEmail: jest.fn<UserRepo["findUserByEmail"]>(),
-        findUserById: jest.fn<UserRepo["findUserById"]>(),
-        createUser: jest.fn<UserRepo["createUser"]>(),
+      const fakeUserRepo: IUserRepo = {
+        findUserByEmail: jest.fn<IUserRepo["findUserByEmail"]>(),
+        findUserById: jest.fn<IUserRepo["findUserById"]>(),
+        createUser: jest.fn<IUserRepo["createUser"]>(),
       };
 
       const userService = createUserService(fakeUserRepo);
@@ -116,12 +116,12 @@ describe("사용자 서비스 테스트", () => {
     });
 
     test("repo.findUserByEmail이 실패하면 예외를 전파한다", async () => {
-      const fakeUserRepo: UserRepo = {
+      const fakeUserRepo: IUserRepo = {
         findUserByEmail: jest
-          .fn<UserRepo["findUserByEmail"]>()
+          .fn<IUserRepo["findUserByEmail"]>()
           .mockRejectedValue(new Error("DB 오류")),
-        findUserById: jest.fn<UserRepo["findUserById"]>(),
-        createUser: jest.fn<UserRepo["createUser"]>(),
+        findUserById: jest.fn<IUserRepo["findUserById"]>(),
+        createUser: jest.fn<IUserRepo["createUser"]>(),
       };
 
       const userService = createUserService(fakeUserRepo);
