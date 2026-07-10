@@ -6,4 +6,9 @@ export interface IMemoService {
     userId: number,
     data: { title: string; content: string },
   ) => Promise<Article>;
+  updateMemo: (
+    userId: number,
+    memoId: number,
+    data: { title: string; content: string },
+  ) => Promise<Article>;
 }

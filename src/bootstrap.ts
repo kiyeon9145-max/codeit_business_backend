@@ -7,6 +7,7 @@ import { createUserController } from "./inbound/controllers/user.controller.js";
 import { createAuthMiddleware } from "./inbound/middlewares/auth.middleware.js";
 import { createUserRepo } from "./outbound/repos/user.repo.js";
 import { createMemoRepo } from "./outbound/repos/memo.repo.js";
+import { memoSchema } from "./inbound/schemas/memo.schema.js";
 import { bcryptUtil } from "./shared/utils/bcrypt.util.js";
 import { signJwt, jwtUtil } from "./shared/utils/jwt.util.js";
 
@@ -29,7 +30,11 @@ export const bootstrap = () => {
 
   const authRouter = createAuthController(signInService, signUpService);
   const userRouter = createUserController(userService, authMiddleware);
-  const memoRouter = createMemoController(memoService, authMiddleware);
+  const memoRouter = createMemoController(
+    memoService,
+    memoSchema,
+    authMiddleware,
+  );
 
   return { authRouter, userRouter, memoRouter };
 };

@@ -3,6 +3,7 @@ import type { IUserRepo } from "../contracts/user-repo.contract.js";
 import {
   validateMemoAuthor,
   validateMemoContent,
+  validateMemoOwner,
 } from "../domain/memo.js";
 
 export const createMemoService = (memoRepo: IMemoRepo, userRepo: IUserRepo) => {
@@ -16,6 +17,7 @@ export const createMemoService = (memoRepo: IMemoRepo, userRepo: IUserRepo) => {
     userId: number,
     data: { title: string; content: string },
   ) => {
+    // 메모 제목과 내용을 검증합니다.
     validateMemoContent(data);
 
     // 사용자 존재 여부 검증
@@ -31,5 +33,22 @@ export const createMemoService = (memoRepo: IMemoRepo, userRepo: IUserRepo) => {
     return memo;
   };
 
-  return { getAllMemos, createMemo };
+  const updateMemo = async (
+    userId: number,
+    memoId: number,
+    data: { title: string; content: string },
+  ) => {
+    // 메모 제목과 내용을 검증합니다.
+    validateMemoContent(data);
+
+    // 수정 가능한 메모인지 검증합니다.
+    const memo = await memoRepo.findById(memoId);
+    validateMemoOwner(memo, userId);
+
+    // 메모를 수정하고 반환합니다.
+    const updatedMemo = await memoRepo.update(memoId, data);
+    return updatedMemo;
+  };
+
+  return { getAllMemos, createMemo, updateMemo };
 };

@@ -280,4 +280,167 @@ describe("MemoService", () => {
       ).rejects.toThrow(BusinessException);
     });
   });
+
+  describe("updateMemo", () => {
+    test("사용자의 메모를 수정하고 반환한다", async () => {
+      // Arrange
+      const updatedArticle = {
+        id: 1,
+        title: "수정된 메모",
+        content: "수정된 메모 내용",
+        authorId: 1,
+        createdAt: new Date(),
+      };
+
+      const fakeMemoRepo: IMemoRepo = {
+        findAll: jest.fn<IMemoRepo["findAll"]>().mockResolvedValue([]),
+        findById: jest
+          .fn<IMemoRepo["findById"]>()
+          .mockResolvedValue({
+            id: 1,
+            title: "기존 메모",
+            content: "기존 메모 내용",
+            authorId: 1,
+            createdAt: new Date(),
+          }),
+        create: jest
+          .fn<IMemoRepo["create"]>()
+          .mockResolvedValue(updatedArticle),
+        update: jest
+          .fn<IMemoRepo["update"]>()
+          .mockResolvedValue(updatedArticle),
+        delete: jest
+          .fn<IMemoRepo["delete"]>()
+          .mockResolvedValue(updatedArticle),
+      };
+
+      const fakeUserRepo: IUserRepo = {
+        findUserByEmail: jest
+          .fn<IUserRepo["findUserByEmail"]>()
+          .mockResolvedValue(null),
+        findUserById: jest
+          .fn<IUserRepo["findUserById"]>()
+          .mockResolvedValue(null),
+        createUser: jest
+          .fn<IUserRepo["createUser"]>()
+          .mockResolvedValue({} as never),
+      };
+
+      const { updateMemo } = createMemoService(fakeMemoRepo, fakeUserRepo);
+
+      // Act
+      const result = await updateMemo(1, 1, {
+        title: "수정된 메모",
+        content: "수정된 메모 내용",
+      });
+
+      // Assert
+      expect(result).toEqual(updatedArticle);
+      expect(fakeMemoRepo.findById).toHaveBeenCalledWith(1);
+      expect(fakeMemoRepo.update).toHaveBeenCalledWith(1, {
+        title: "수정된 메모",
+        content: "수정된 메모 내용",
+      });
+    });
+
+    test("수정하려는 메모가 존재하지 않으면 비즈니스 예외를 던진다", async () => {
+      // Arrange
+      const fakeMemoRepo: IMemoRepo = {
+        findAll: jest.fn<IMemoRepo["findAll"]>().mockResolvedValue([]),
+        findById: jest.fn<IMemoRepo["findById"]>().mockResolvedValue(null),
+        create: jest
+          .fn<IMemoRepo["create"]>()
+          .mockResolvedValue({} as never),
+        update: jest
+          .fn<IMemoRepo["update"]>()
+          .mockResolvedValue({} as never),
+        delete: jest
+          .fn<IMemoRepo["delete"]>()
+          .mockResolvedValue({} as never),
+      };
+
+      const fakeUserRepo: IUserRepo = {
+        findUserByEmail: jest
+          .fn<IUserRepo["findUserByEmail"]>()
+          .mockResolvedValue(null),
+        findUserById: jest
+          .fn<IUserRepo["findUserById"]>()
+          .mockResolvedValue(null),
+        createUser: jest
+          .fn<IUserRepo["createUser"]>()
+          .mockResolvedValue({} as never),
+      };
+
+      const { updateMemo } = createMemoService(fakeMemoRepo, fakeUserRepo);
+
+      // Act & Assert
+      await expect(
+        updateMemo(1, 999, {
+          title: "수정된 메모",
+          content: "수정된 메모 내용",
+        }),
+      ).rejects.toThrow("존재하지 않는 메모입니다.");
+      await expect(
+        updateMemo(1, 999, {
+          title: "수정된 메모",
+          content: "수정된 메모 내용",
+        }),
+      ).rejects.toThrow(BusinessException);
+      expect(fakeMemoRepo.update).not.toHaveBeenCalled();
+    });
+
+    test("다른 사용자의 메모를 수정하려고 하면 비즈니스 예외를 던진다", async () => {
+      // Arrange
+      const fakeMemoRepo: IMemoRepo = {
+        findAll: jest.fn<IMemoRepo["findAll"]>().mockResolvedValue([]),
+        findById: jest
+          .fn<IMemoRepo["findById"]>()
+          .mockResolvedValue({
+            id: 1,
+            title: "다른 사용자의 메모",
+            content: "다른 사용자의 메모 내용",
+            authorId: 2,
+            createdAt: new Date(),
+          }),
+        create: jest
+          .fn<IMemoRepo["create"]>()
+          .mockResolvedValue({} as never),
+        update: jest
+          .fn<IMemoRepo["update"]>()
+          .mockResolvedValue({} as never),
+        delete: jest
+          .fn<IMemoRepo["delete"]>()
+          .mockResolvedValue({} as never),
+      };
+
+      const fakeUserRepo: IUserRepo = {
+        findUserByEmail: jest
+          .fn<IUserRepo["findUserByEmail"]>()
+          .mockResolvedValue(null),
+        findUserById: jest
+          .fn<IUserRepo["findUserById"]>()
+          .mockResolvedValue(null),
+        createUser: jest
+          .fn<IUserRepo["createUser"]>()
+          .mockResolvedValue({} as never),
+      };
+
+      const { updateMemo } = createMemoService(fakeMemoRepo, fakeUserRepo);
+
+      // Act & Assert
+      await expect(
+        updateMemo(1, 1, {
+          title: "수정된 메모",
+          content: "수정된 메모 내용",
+        }),
+      ).rejects.toThrow("존재하지 않는 메모입니다.");
+      await expect(
+        updateMemo(1, 1, {
+          title: "수정된 메모",
+          content: "수정된 메모 내용",
+        }),
+      ).rejects.toThrow(BusinessException);
+      expect(fakeMemoRepo.update).not.toHaveBeenCalled();
+    });
+  });
 });

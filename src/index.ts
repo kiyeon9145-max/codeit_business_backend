@@ -6,7 +6,7 @@ import { errorMiddleware, notFoundMiddleware } from "./inbound/middlewares/errer
 import { bootstrap } from "./bootstrap.js";
 import rateLimit from "express-rate-limit";
 import helmet from "helmet";
-import { BusinessException } from "./shared/exception.ts/business.exception.js";
+
 
 const { authRouter, userRouter, memoRouter } = bootstrap();
 
@@ -29,6 +29,6 @@ app.use("/api/memos", memoRouter);
 app.use(notFoundMiddleware)
 app.use(errorMiddleware);
 
-app.listen(3000, () => {
+app.listen(process.env.PORT,() => {
   console.log(`Example app listening on port ${3000}`);
 });
