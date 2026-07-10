@@ -11,4 +11,5 @@ export interface IMemoService {
     memoId: number,
     data: { title: string; content: string },
   ) => Promise<Article>;
+  deleteMemo: (userId: number, memoId: number) => Promise<Article>;
 }

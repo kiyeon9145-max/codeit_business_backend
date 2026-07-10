@@ -50,5 +50,15 @@ export const createMemoService = (memoRepo: IMemoRepo, userRepo: IUserRepo) => {
     return updatedMemo;
   };
 
-  return { getAllMemos, createMemo, updateMemo };
+  const deleteMemo = async (userId: number, memoId: number) => {
+    // 삭제 가능한 메모인지 검증합니다.
+    const memo = await memoRepo.findById(memoId);
+    validateMemoOwner(memo, userId);
+
+    // 메모를 삭제하고 반환합니다.
+    const deletedMemo = await memoRepo.delete(memoId);
+    return deletedMemo;
+  };
+
+  return { getAllMemos, createMemo, updateMemo, deleteMemo };
 };

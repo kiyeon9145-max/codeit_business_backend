@@ -443,4 +443,55 @@ describe("MemoService", () => {
       expect(fakeMemoRepo.update).not.toHaveBeenCalled();
     });
   });
+
+  describe("deleteMemo", () => {
+    test("사용자의 메모를 삭제하고 반환한다", async () => {
+      // Arrange
+      const deletedArticle = {
+        id: 1,
+        title: "삭제할 메모",
+        content: "삭제할 메모 내용",
+        authorId: 1,
+        createdAt: new Date(),
+      };
+
+      const fakeMemoRepo: IMemoRepo = {
+        findAll: jest.fn<IMemoRepo["findAll"]>().mockResolvedValue([]),
+        findById: jest
+          .fn<IMemoRepo["findById"]>()
+          .mockResolvedValue(deletedArticle),
+        create: jest
+          .fn<IMemoRepo["create"]>()
+          .mockResolvedValue(deletedArticle),
+        update: jest
+          .fn<IMemoRepo["update"]>()
+          .mockResolvedValue(deletedArticle),
+        delete: jest
+          .fn<IMemoRepo["delete"]>()
+          .mockResolvedValue(deletedArticle),
+      };
+
+      const fakeUserRepo: IUserRepo = {
+        findUserByEmail: jest
+          .fn<IUserRepo["findUserByEmail"]>()
+          .mockResolvedValue(null),
+        findUserById: jest
+          .fn<IUserRepo["findUserById"]>()
+          .mockResolvedValue(null),
+        createUser: jest
+          .fn<IUserRepo["createUser"]>()
+          .mockResolvedValue({} as never),
+      };
+
+      const { deleteMemo } = createMemoService(fakeMemoRepo, fakeUserRepo);
+
+      // Act
+      const result = await deleteMemo(1, 1);
+
+      // Assert
+      expect(result).toEqual(deletedArticle);
+      expect(fakeMemoRepo.findById).toHaveBeenCalledWith(1);
+      expect(fakeMemoRepo.delete).toHaveBeenCalledWith(1);
+    });
+  });
 });

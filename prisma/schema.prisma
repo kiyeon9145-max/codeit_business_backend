@@ -26,6 +26,10 @@ model Article {
   content   String
   createdAt DateTime @default(now())
   authorId  Int
+  // onDelete 옵션
+  // 1. Restict: 게시글이 남아있다면 유저 삭제 불가
+  // 2. Cascade: 유저가 삭제되면 게시글도 삭제된다.
+  // 3. SetNull: 유저가 삭제되어도 게시글이 남아있고 userId = null로 변경된다.
   author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
-  
+ 
 }
