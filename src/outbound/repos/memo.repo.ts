@@ -10,12 +10,22 @@ export const createMemoRepo = (): IMemoRepo => {
     return prismaClient.article.findMany({
       where: { authorId },
       orderBy: { createdAt: "desc" },
+      include: {
+        _count: {
+          select: { recommendedBy: true },
+        },
+      },
     });
   };
 
   const findById = async (id: number) => {
     return prismaClient.article.findUnique({
       where: { id },
+      include: {
+        _count: {
+          select: { recommendedBy: true },
+        },
+      },
     });
   };
 

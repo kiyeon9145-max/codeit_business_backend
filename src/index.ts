@@ -8,7 +8,7 @@ import rateLimit from "express-rate-limit";
 import helmet from "helmet";
 
 
-const { authRouter, userRouter, memoRouter } = bootstrap();
+const { authRouter, userRouter, memoRouter, recommendRouter } = bootstrap();
 
 const app = express();
 
@@ -26,6 +26,7 @@ app.use(
 app.use("/api/auth", authRouter);
 app.use("/api/users", userRouter);
 app.use("/api/memos", memoRouter);
+app.use("/api", recommendRouter);
 app.use(notFoundMiddleware)
 app.use(errorMiddleware);
 
