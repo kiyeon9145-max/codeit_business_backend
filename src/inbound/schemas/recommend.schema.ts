@@ -15,7 +15,9 @@ export const deleteRecommendParamsSchema = z.object({
     .positive("추천 ID는 양수여야 합니다."),
 });
 
-export type RecommendArticleParams = z.infer<typeof recommendArticleParamsSchema>;
+export type RecommendArticleParams = z.infer<
+  typeof recommendArticleParamsSchema
+>;
 export type DeleteRecommendParams = z.infer<typeof deleteRecommendParamsSchema>;
 
 export const recommendSchema: IRecommendSchema = {

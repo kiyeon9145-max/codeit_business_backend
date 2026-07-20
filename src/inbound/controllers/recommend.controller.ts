@@ -16,9 +16,8 @@ export const createRecommendController = (
     authMiddleware,
     async (req: Request, res: Response) => {
       // 요청 파라미터를 게시글 ID 스키마로 검증합니다.
-      const paramsResult = recommendSchema.recommendArticleParamsSchema.safeParse(
-        req.params,
-      );
+      const paramsResult =
+        recommendSchema.recommendArticleParamsSchema.safeParse(req.params);
       if (paramsResult.success === false) {
         throw new BusinessException(z.prettifyError(paramsResult.error));
       }

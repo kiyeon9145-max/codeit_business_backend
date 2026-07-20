@@ -1,7 +1,7 @@
-import { defineConfig } from '@prisma/internals';
+import { defineConfig } from "@prisma/internals";
 
 export default defineConfig({
   prisma: {
-    seed: './prisma/seed.ts',
+    seed: "./prisma/seed.ts",
   },
 });

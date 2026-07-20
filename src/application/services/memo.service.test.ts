@@ -29,9 +29,7 @@ describe("MemoService", () => {
         findAll: jest
           .fn<IMemoRepo["findAll"]>()
           .mockResolvedValue(mockArticles),
-        findById: jest
-          .fn<IMemoRepo["findById"]>()
-          .mockResolvedValue(null),
+        findById: jest.fn<IMemoRepo["findById"]>().mockResolvedValue(null),
         create: jest
           .fn<IMemoRepo["create"]>()
           .mockResolvedValue(mockArticles[0]),
@@ -78,35 +76,23 @@ describe("MemoService", () => {
       };
 
       const fakeMemoRepo: IMemoRepo = {
-        findAll: jest
-          .fn<IMemoRepo["findAll"]>()
-          .mockResolvedValue([]),
-        findById: jest
-          .fn<IMemoRepo["findById"]>()
-          .mockResolvedValue(null),
-        create: jest
-          .fn<IMemoRepo["create"]>()
-          .mockResolvedValue(newArticle),
-        update: jest
-          .fn<IMemoRepo["update"]>()
-          .mockResolvedValue(newArticle),
-        delete: jest
-          .fn<IMemoRepo["delete"]>()
-          .mockResolvedValue(newArticle),
+        findAll: jest.fn<IMemoRepo["findAll"]>().mockResolvedValue([]),
+        findById: jest.fn<IMemoRepo["findById"]>().mockResolvedValue(null),
+        create: jest.fn<IMemoRepo["create"]>().mockResolvedValue(newArticle),
+        update: jest.fn<IMemoRepo["update"]>().mockResolvedValue(newArticle),
+        delete: jest.fn<IMemoRepo["delete"]>().mockResolvedValue(newArticle),
       };
 
       const fakeUserRepo: IUserRepo = {
         findUserByEmail: jest
           .fn<IUserRepo["findUserByEmail"]>()
           .mockResolvedValue(null),
-        findUserById: jest
-          .fn<IUserRepo["findUserById"]>()
-          .mockResolvedValue({
-            id: 1,
-            email: "user@example.com",
-            password: "hashed",
-            username: "testuser",
-          }),
+        findUserById: jest.fn<IUserRepo["findUserById"]>().mockResolvedValue({
+          id: 1,
+          email: "user@example.com",
+          password: "hashed",
+          username: "testuser",
+        }),
         createUser: jest
           .fn<IUserRepo["createUser"]>()
           .mockResolvedValue({} as never),
@@ -131,35 +117,23 @@ describe("MemoService", () => {
 
     test("제목에 금칙어가 포함되면 비즈니스 예외를 던진다", async () => {
       const fakeMemoRepo: IMemoRepo = {
-        findAll: jest
-          .fn<IMemoRepo["findAll"]>()
-          .mockResolvedValue([]),
-        findById: jest
-          .fn<IMemoRepo["findById"]>()
-          .mockResolvedValue(null),
-        create: jest
-          .fn<IMemoRepo["create"]>()
-          .mockResolvedValue({} as never),
-        update: jest
-          .fn<IMemoRepo["update"]>()
-          .mockResolvedValue({} as never),
-        delete: jest
-          .fn<IMemoRepo["delete"]>()
-          .mockResolvedValue({} as never),
+        findAll: jest.fn<IMemoRepo["findAll"]>().mockResolvedValue([]),
+        findById: jest.fn<IMemoRepo["findById"]>().mockResolvedValue(null),
+        create: jest.fn<IMemoRepo["create"]>().mockResolvedValue({} as never),
+        update: jest.fn<IMemoRepo["update"]>().mockResolvedValue({} as never),
+        delete: jest.fn<IMemoRepo["delete"]>().mockResolvedValue({} as never),
       };
 
       const fakeUserRepo: IUserRepo = {
         findUserByEmail: jest
           .fn<IUserRepo["findUserByEmail"]>()
           .mockResolvedValue(null),
-        findUserById: jest
-          .fn<IUserRepo["findUserById"]>()
-          .mockResolvedValue({
-            id: 1,
-            email: "user@example.com",
-            password: "hashed",
-            username: "testuser",
-          }),
+        findUserById: jest.fn<IUserRepo["findUserById"]>().mockResolvedValue({
+          id: 1,
+          email: "user@example.com",
+          password: "hashed",
+          username: "testuser",
+        }),
         createUser: jest
           .fn<IUserRepo["createUser"]>()
           .mockResolvedValue({} as never),
@@ -183,35 +157,23 @@ describe("MemoService", () => {
 
     test("내용에 금칙어가 포함되면 비즈니스 예외를 던진다", async () => {
       const fakeMemoRepo: IMemoRepo = {
-        findAll: jest
-          .fn<IMemoRepo["findAll"]>()
-          .mockResolvedValue([]),
-        findById: jest
-          .fn<IMemoRepo["findById"]>()
-          .mockResolvedValue(null),
-        create: jest
-          .fn<IMemoRepo["create"]>()
-          .mockResolvedValue({} as never),
-        update: jest
-          .fn<IMemoRepo["update"]>()
-          .mockResolvedValue({} as never),
-        delete: jest
-          .fn<IMemoRepo["delete"]>()
-          .mockResolvedValue({} as never),
+        findAll: jest.fn<IMemoRepo["findAll"]>().mockResolvedValue([]),
+        findById: jest.fn<IMemoRepo["findById"]>().mockResolvedValue(null),
+        create: jest.fn<IMemoRepo["create"]>().mockResolvedValue({} as never),
+        update: jest.fn<IMemoRepo["update"]>().mockResolvedValue({} as never),
+        delete: jest.fn<IMemoRepo["delete"]>().mockResolvedValue({} as never),
       };
 
       const fakeUserRepo: IUserRepo = {
         findUserByEmail: jest
           .fn<IUserRepo["findUserByEmail"]>()
           .mockResolvedValue(null),
-        findUserById: jest
-          .fn<IUserRepo["findUserById"]>()
-          .mockResolvedValue({
-            id: 1,
-            email: "user@example.com",
-            password: "hashed",
-            username: "testuser",
-          }),
+        findUserById: jest.fn<IUserRepo["findUserById"]>().mockResolvedValue({
+          id: 1,
+          email: "user@example.com",
+          password: "hashed",
+          username: "testuser",
+        }),
         createUser: jest
           .fn<IUserRepo["createUser"]>()
           .mockResolvedValue({} as never),
@@ -235,21 +197,11 @@ describe("MemoService", () => {
 
     test("사용자가 존재하지 않으면 비즈니스 예외를 던진다", async () => {
       const fakeMemoRepo: IMemoRepo = {
-        findAll: jest
-          .fn<IMemoRepo["findAll"]>()
-          .mockResolvedValue([]),
-        findById: jest
-          .fn<IMemoRepo["findById"]>()
-          .mockResolvedValue(null),
-        create: jest
-          .fn<IMemoRepo["create"]>()
-          .mockResolvedValue({} as never),
-        update: jest
-          .fn<IMemoRepo["update"]>()
-          .mockResolvedValue({} as never),
-        delete: jest
-          .fn<IMemoRepo["delete"]>()
-          .mockResolvedValue({} as never),
+        findAll: jest.fn<IMemoRepo["findAll"]>().mockResolvedValue([]),
+        findById: jest.fn<IMemoRepo["findById"]>().mockResolvedValue(null),
+        create: jest.fn<IMemoRepo["create"]>().mockResolvedValue({} as never),
+        update: jest.fn<IMemoRepo["update"]>().mockResolvedValue({} as never),
+        delete: jest.fn<IMemoRepo["delete"]>().mockResolvedValue({} as never),
       };
 
       const fakeUserRepo: IUserRepo = {
@@ -294,15 +246,13 @@ describe("MemoService", () => {
 
       const fakeMemoRepo: IMemoRepo = {
         findAll: jest.fn<IMemoRepo["findAll"]>().mockResolvedValue([]),
-        findById: jest
-          .fn<IMemoRepo["findById"]>()
-          .mockResolvedValue({
-            id: 1,
-            title: "기존 메모",
-            content: "기존 메모 내용",
-            authorId: 1,
-            createdAt: new Date(),
-          }),
+        findById: jest.fn<IMemoRepo["findById"]>().mockResolvedValue({
+          id: 1,
+          title: "기존 메모",
+          content: "기존 메모 내용",
+          authorId: 1,
+          createdAt: new Date(),
+        }),
         create: jest
           .fn<IMemoRepo["create"]>()
           .mockResolvedValue(updatedArticle),
@@ -348,15 +298,9 @@ describe("MemoService", () => {
       const fakeMemoRepo: IMemoRepo = {
         findAll: jest.fn<IMemoRepo["findAll"]>().mockResolvedValue([]),
         findById: jest.fn<IMemoRepo["findById"]>().mockResolvedValue(null),
-        create: jest
-          .fn<IMemoRepo["create"]>()
-          .mockResolvedValue({} as never),
-        update: jest
-          .fn<IMemoRepo["update"]>()
-          .mockResolvedValue({} as never),
-        delete: jest
-          .fn<IMemoRepo["delete"]>()
-          .mockResolvedValue({} as never),
+        create: jest.fn<IMemoRepo["create"]>().mockResolvedValue({} as never),
+        update: jest.fn<IMemoRepo["update"]>().mockResolvedValue({} as never),
+        delete: jest.fn<IMemoRepo["delete"]>().mockResolvedValue({} as never),
       };
 
       const fakeUserRepo: IUserRepo = {
@@ -393,24 +337,16 @@ describe("MemoService", () => {
       // Arrange
       const fakeMemoRepo: IMemoRepo = {
         findAll: jest.fn<IMemoRepo["findAll"]>().mockResolvedValue([]),
-        findById: jest
-          .fn<IMemoRepo["findById"]>()
-          .mockResolvedValue({
-            id: 1,
-            title: "다른 사용자의 메모",
-            content: "다른 사용자의 메모 내용",
-            authorId: 2,
-            createdAt: new Date(),
-          }),
-        create: jest
-          .fn<IMemoRepo["create"]>()
-          .mockResolvedValue({} as never),
-        update: jest
-          .fn<IMemoRepo["update"]>()
-          .mockResolvedValue({} as never),
-        delete: jest
-          .fn<IMemoRepo["delete"]>()
-          .mockResolvedValue({} as never),
+        findById: jest.fn<IMemoRepo["findById"]>().mockResolvedValue({
+          id: 1,
+          title: "다른 사용자의 메모",
+          content: "다른 사용자의 메모 내용",
+          authorId: 2,
+          createdAt: new Date(),
+        }),
+        create: jest.fn<IMemoRepo["create"]>().mockResolvedValue({} as never),
+        update: jest.fn<IMemoRepo["update"]>().mockResolvedValue({} as never),
+        delete: jest.fn<IMemoRepo["delete"]>().mockResolvedValue({} as never),
       };
 
       const fakeUserRepo: IUserRepo = {

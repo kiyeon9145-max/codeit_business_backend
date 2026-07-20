@@ -13,14 +13,18 @@ export const createAuthController = (
   router.post(
     "/signin",
     async (req: Request, res: Response, next: NextFunction) => {
-      const { success, data, error } = signInDataSchema.safeParse(req.body);
-      if (success === false) {
-        throw new BusinessException(z.prettifyError(error));
-      }
+      // const { success, data, error } = signInDataSchema.safeParse(req.body);
+      // if (success === false) {
+      //   throw new BusinessException(z.prettifyError(error));
+      // }
 
-      const token = await signIn(data);
+      // const token = await signIn(data);
 
-      return res.json({ token });
+      // return res.json({ token });
+      res.cookie("mycookie", "askjfhaskhfaskjhfksjhfjkshjskhaskjfk", {
+        sameSite: "lax",
+      });
+      res.json({ message: "쿠키 공부중" });
     },
   );
 

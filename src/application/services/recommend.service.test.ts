@@ -21,9 +21,7 @@ describe("RecommendService", () => {
         findByUserAndArticle: jest
           .fn<IRecommendRepo["findByUserAndArticle"]>()
           .mockResolvedValue(null),
-        findById: jest
-          .fn<IRecommendRepo["findById"]>()
-          .mockResolvedValue(null),
+        findById: jest.fn<IRecommendRepo["findById"]>().mockResolvedValue(null),
         delete: jest
           .fn<IRecommendRepo["delete"]>()
           .mockResolvedValue(recommendedArticle),
@@ -33,14 +31,12 @@ describe("RecommendService", () => {
         findUserByEmail: jest
           .fn<IUserRepo["findUserByEmail"]>()
           .mockResolvedValue(null),
-        findUserById: jest
-          .fn<IUserRepo["findUserById"]>()
-          .mockResolvedValue({
-            id: 1,
-            email: "user@example.com",
-            password: "hashed",
-            username: "testuser",
-          }),
+        findUserById: jest.fn<IUserRepo["findUserById"]>().mockResolvedValue({
+          id: 1,
+          email: "user@example.com",
+          password: "hashed",
+          username: "testuser",
+        }),
         createUser: jest
           .fn<IUserRepo["createUser"]>()
           .mockResolvedValue({} as never),

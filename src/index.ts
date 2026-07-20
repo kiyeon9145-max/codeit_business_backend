@@ -2,17 +2,24 @@ import "dotenv/config";
 import express, { Request, Response, NextFunction } from "express";
 import cors from "cors";
 import morgan from "morgan";
-import { errorMiddleware, notFoundMiddleware } from "./inbound/middlewares/errer.middleware.js";
+import {
+  errorMiddleware,
+  notFoundMiddleware,
+} from "./inbound/middlewares/errer.middleware.js";
 import { bootstrap } from "./bootstrap.js";
 import rateLimit from "express-rate-limit";
 import helmet from "helmet";
-
 
 const { authRouter, userRouter, memoRouter, recommendRouter } = bootstrap();
 
 const app = express();
 
-app.use(cors());
+app.use(
+  cors({
+    origin: "http://localhost:5173/",
+    credentials: true,
+  }),
+);
 app.use(express.json());
 app.use(morgan("dev"));
 app.use(helmet());
@@ -27,9 +34,9 @@ app.use("/api/auth", authRouter);
 app.use("/api/users", userRouter);
 app.use("/api/memos", memoRouter);
 app.use("/api", recommendRouter);
-app.use(notFoundMiddleware)
+app.use(notFoundMiddleware);
 app.use(errorMiddleware);
 
-app.listen(process.env.PORT,() => {
+app.listen(process.env.PORT, () => {
   console.log(`Example app listening on port ${3000}`);
 });
